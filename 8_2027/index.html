@@ -1,0 +1,1892 @@
+<!doctype html>
+<html lang="ru">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Химический адвент-календарь</title>
+  <style>
+    :root{--bg:#e8f5fb;--panel:#fff;--panel2:#eaf6fb;--gold:#257b9e;--cream:#173c55;--muted:#4d7084;--line:rgba(54,130,166,.25);--good:#176a58;--bad:#a23d4b}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;min-width:320px;background:radial-gradient(circle at 12% 5%,#fff 0,transparent 35%),radial-gradient(circle at 88% 25%,#d2edfa 0,transparent 37%),linear-gradient(180deg,#e8f6fc 0%,#f7fcff 55%,#e5f2fa 100%);color:var(--cream);font-family:"Manrope",system-ui,sans-serif;line-height:1.55}
+    button,input{font-family:"Manrope",system-ui,sans-serif}
+    button{cursor:pointer}
+    button:focus-visible,input:focus-visible{outline:3px solid #157ba8;outline-offset:3px}
+    .shell{max-width:940px;margin:auto;min-height:100vh;padding:0 22px 35px;position:relative;overflow:hidden}
+    .shell:before,.shell:after{content:"❄";position:absolute;color:#57a5c8;opacity:.13;font-size:170px;pointer-events:none;line-height:1;top:105px;right:-35px}
+    .shell:after{top:auto;right:auto;bottom:80px;left:-35px;font-size:120px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:26px 0 20px;border-bottom:1px solid var(--line);position:relative;z-index:1}
+    .brand{display:flex;align-items:center;gap:12px;color:#226d91;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+    .brand-mark{width:42px;height:42px;border:1px solid #a7d7e9;border-radius:12px;display:grid;place-items:center;background:#fff;color:#267ca1;box-shadow:0 5px 18px rgba(31,106,150,.08)}
+    .brand-mark svg{width:23px;height:23px}
+    .top-note{color:var(--muted);font-size:12px;text-align:right}
+    main{position:relative;z-index:1}
+    .view{display:none}.view.active{display:block}
+    .hero{text-align:center;padding:49px 10px 28px}
+    .eyebrow{color:#24799b;font-size:11px;font-weight:800;letter-spacing:.24em;text-transform:uppercase}
+    h1,h2{font-family:"Playfair Display",Georgia,serif;line-height:1.15;letter-spacing:.01em}
+    h1{font-size:clamp(38px,7vw,68px);margin:13px auto 16px;max-width:760px;color:#153e59}
+    .hero p{max-width:575px;margin:0 auto;color:var(--muted);font-size:15px}
+    .progress-panel{background:rgba(255,255,255,.83);border:1px solid #c6e3ee;border-radius:18px;padding:17px 20px;margin:5px auto 28px;max-width:700px;box-shadow:0 12px 30px rgba(35,107,148,.07)}
+    .progress-row{display:flex;align-items:center;justify-content:space-between;gap:15px;font-size:13px;font-weight:700;margin-bottom:10px}
+    .progress-row strong{color:var(--gold)}
+    .bar{height:8px;border-radius:99px;background:#dbeef5;overflow:hidden}
+    .bar-fill{height:100%;width:0;background:linear-gradient(90deg,#56b1d1,#2388b2);border-radius:99px;transition:width .3s}
+    .calendar-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+    .calendar-heading h2{font-size:25px;margin:0}.calendar-heading span{font-size:12px;color:var(--muted)}
+    .calendar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px}
+    .door{min-height:94px;border:1px solid #b7dbe9;border-radius:13px;background:linear-gradient(145deg,#fff,#eaf7fc);color:#1a5878;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;transition:transform .18s,background .18s,border-color .18s;box-shadow:0 6px 16px rgba(51,121,157,.07)}
+    .door:hover{transform:translateY(-3px);border-color:#328eb2;background:#fff;box-shadow:0 9px 20px rgba(51,121,157,.13)}
+    .door-number{font-family:"Playfair Display",Georgia,serif;font-size:30px;line-height:1}
+    .door-state{font-size:10px;color:#3487a9;font-weight:700;min-height:16px}
+    .door.solved{background:linear-gradient(145deg,#e5f7f0,#d6efe8);border-color:#85c8b4}.door.solved .door-state{color:var(--good)}
+    .door.visited:not(.solved){border-color:#60acce}
+    .small-foot{text-align:center;color:#658498;font-size:12px;margin:22px 0 0}
+    .detail-wrap{max-width:700px;margin:0 auto;padding:28px 0 40px}
+    .back-link{border:0;background:none;color:#26799c;font-weight:800;font-size:13px;min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 4px}
+    .back-link svg{width:16px;height:16px}
+    .day-head{text-align:center;margin:18px 0 25px}
+    .day-head h2{font-size:clamp(36px,6vw,52px);margin:7px 0;color:#153e59}
+    .day-head p{margin:0;color:var(--muted);font-size:13px}
+    .question-card{border:1px solid #4da4c7;border-radius:20px;background:linear-gradient(150deg,#225978,#173f60);box-shadow:0 20px 45px rgba(31,91,125,.18);padding:clamp(22px,5vw,38px);color:#f8f0dc}
+    .card-label{display:flex;align-items:center;gap:9px;color:#a8e4f7;font-size:11px;text-transform:uppercase;letter-spacing:.16em;font-weight:800}.card-label svg{width:17px;height:17px}
+    .question-card h3{font-family:"Playfair Display",Georgia,serif;font-size:26px;line-height:1.3;margin:17px 0 10px}
+    .question-card .instruction{color:#d3e6ef;font-size:13px;margin:0 0 23px}
+    label{display:block;font-size:12px;font-weight:800;margin-bottom:8px;color:#f8f0dc}
+    input{width:100%;min-height:52px;border-radius:10px;border:1px solid #9bc8dd;background:#f8fdff;color:#183d54;padding:12px 15px;font-size:16px}
+    input::placeholder{color:#64869a}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+    .primary,.secondary,.nav-button{min-height:46px;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+    .primary{background:#2389b0;border:1px solid #2389b0;color:#fff}.primary:hover{background:#156e94}
+    .question-card .primary{background:#a8e4f7;border-color:#a8e4f7;color:#174765}.question-card .primary:hover{background:#d2f2fa}
+    .secondary,.nav-button{background:rgba(255,255,255,.62);border:1px solid #99c9db;color:#225c79}
+    .secondary:hover,.nav-button:hover{background:#e6f5fb;border-color:#348eb2}
+    .question-card .secondary{color:#eefaff;border-color:#78b5cc;background:rgba(255,255,255,.08)}
+    .question-card .secondary:hover{background:rgba(255,255,255,.17)}
+    button:disabled{opacity:.65;cursor:wait}
+    .actions svg,.bottom-nav svg{width:16px;height:16px}
+    .feedback{margin-top:17px;border-radius:10px;padding:12px 14px;font-size:13px;font-weight:700;display:none}
+    .feedback.show{display:block}
+    .feedback.good{background:#e3f6ec;color:#176a58;border:1px solid #8ac9ae}
+    .feedback.bad{background:#fff0ef;color:#963746;border:1px solid #e7abb2}
+    .hint{display:none;margin-top:15px;border-left:2px solid #9edbed;padding:8px 0 8px 14px;color:#e2f4fa;font-size:13px}.hint.show{display:block}
+    .extra-grid{margin-top:15px}.extra{border:1px solid #c6e3ee;border-radius:14px;background:rgba(255,255,255,.82);padding:18px;box-shadow:0 8px 25px rgba(35,107,148,.05)}
+    .extra .mini{font-size:10px;letter-spacing:.12em;color:#287e9f;font-weight:800;text-transform:uppercase;margin-bottom:7px}.extra p{font-size:13px;margin:0;color:#28506a}
+    .bottom-nav{display:flex;justify-content:space-between;gap:12px;margin-top:23px}
+    .final{text-align:center;max-width:650px;margin:0 auto;padding:75px 0}
+    .final-icon{font-size:56px;line-height:1;margin-bottom:20px}.final h2{font-size:clamp(38px,7vw,58px);margin:10px 0 16px;color:#153e59}
+    .final p{color:var(--muted);max-width:490px;margin:0 auto 25px}
+    .final-score{border:1px solid #a7d4e5;background:rgba(255,255,255,.87);border-radius:18px;padding:23px;margin:0 auto 26px;max-width:350px}
+    .final-score strong{display:block;font-family:"Playfair Display",Georgia,serif;color:#227ca2;font-size:46px;line-height:1.2}.final-score span{font-size:13px;color:var(--muted)}
+    .footer{border-top:1px solid var(--line);padding-top:18px;position:relative;z-index:1;color:#658498;text-align:center;direction:ltr;font-size:11px;line-height:1.55;line-height:round(down,1.55em,1px);font-family:inherit}
+    .winter-tree{position:absolute;right:26px;top:118px;width:54px;height:78px;opacity:.75;pointer-events:none;z-index:0}.winter-tree svg{width:100%;height:100%}
+    .storage-status{text-align:center;color:#4d7084;font-size:12px;min-height:18px;margin:-12px 0 20px}.storage-status.error{color:#a23d4b}
+    @media(max-width:650px){.winter-tree{top:100px;right:12px;width:38px;height:55px;opacity:.55}.shell{padding:0 16px 28px}.topbar{padding:18px 0}.top-note{display:none}.hero{padding:36px 0 24px}.calendar{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.door{min-height:76px}.door-number{font-size:26px}.calendar-heading{align-items:flex-start;flex-direction:column;gap:2px}.detail-wrap{padding-top:12px}.bottom-nav>*{flex:1}.question-card h3{font-size:23px}}
+    @media(max-width:380px){.calendar{grid-template-columns:repeat(3,minmax(0,1fr))}.actions>*{width:100%}}
+    [hidden]{display:none!important}
+    .options{border:0;margin:0 0 14px;padding:0;min-inline-size:0}
+    .options legend{font-size:12px;font-weight:800;margin-bottom:8px}
+    .option-buttons{display:flex;flex-wrap:wrap;gap:8px}
+    .option{border:1px solid #9bc8dd;border-radius:10px;color:#f8f0dc;background:#ffffff12;min-height:44px;padding:8px 13px;font-size:15px}
+    .option:hover,.option[aria-pressed="true"]{background:#e4f6fc;color:#173f60}
+    .question-card :focus-visible{outline-color:#e4f6fc}
+    .completion{text-align:center;margin:0 0 18px}
+    .storage-status:empty{display:none}
+    .final-icon.complete{color:var(--good)}
+    .gift-theme {
+      background:
+        radial-gradient(circle at 14px 13px,#ffffff38 1px,transparent 2px) 0 0/49px 47px,
+        radial-gradient(circle at 18px 24px,#edd79948 1px,transparent 2px) 0 0/74px 69px,
+        radial-gradient(ellipse at top right,#294967,transparent 62%),
+        linear-gradient(150deg,#143e44,#122d3e 68%);
+      border-color:#b5a174;
+      box-shadow:0 20px 45px #1f5b7d37;
+    }
+    .gift-theme .card-label { color:#f4d794 }
+    .gift-theme h3 { font-size:clamp(28px,6vw,40px);margin-bottom:12px;line-height:1.12 }
+    .gift-theme .instruction { color:#ebf2ec;margin-bottom:16px }
+    .gift-theme .primary { background:#f5d799;border-color:#f5d799;color:#183a3c }
+    .gift-theme .primary:hover { background:#ffebbf }
+    .gift-theme .secondary { border-color:#a5beb8 }
+    .gift-theme :focus-visible { outline-color:#ffebbf }
+
+    .gift-round { display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;color:#f6eddb;font-size:13px;margin-bottom:10px }
+    .gift-round strong { color:#f5d799 }
+    .gift-tray {
+      display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;
+      min-height:116px;align-content:start;padding:12px;border:1px dashed #b9b3a476;
+      border-radius:14px;background:#102e39b5;
+    }
+    .gift-tray .gift-card {
+      --paper:#36796d;
+      color:#243539;border:1px solid #ffffff45;border-radius:8px;
+      min-width:0;min-height:48px;padding:6px 0;
+      background:
+        linear-gradient(90deg,transparent 43%,#f5d799 43% 57%,transparent 57%),
+        linear-gradient(0deg,transparent 44%,#f5d799 44% 56%,transparent 56%),
+        repeating-linear-gradient(135deg,#ffffff17 0 2px,transparent 2px 9px),
+        var(--paper);
+      box-shadow:0 3px 0 #0004;
+    }
+    .gift-tray .gift-card[data-wrap="1"] { --paper:#a84a55 }
+    .gift-tray .gift-card[data-wrap="2"] { --paper:#416c97 }
+    .gift-tray .gift-card:hover { filter:brightness(1.1) }
+    .gift-tray .gift-card[aria-pressed="true"] { outline:3px solid #f5d799;outline-offset:2px }
+    .gift-tray .gift-card[aria-pressed="true"]:focus-visible { outline-color:#fff }
+    .gift-formula {
+      display:inline-block;padding:3px 7px;border-radius:4px;background:#fff5df;
+      color:#213c3e;font-size:clamp(14px,3vw,17px);font-weight:800;white-space:nowrap;
+    }
+
+    .gift-boxes { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 0 }
+    .gift-box {
+      --box:#326e80;--lid:#40869a;
+      border:1px solid #d3c89191;border-radius:10px 10px 13px 13px;min-width:0;overflow:hidden;
+      background:linear-gradient(90deg,transparent 46%,#e7c68037 46% 54%,transparent 54%),var(--box);
+      box-shadow:0 4px 0 #0003;
+    }
+    .gift-box:nth-child(2) { --box:#763e4b;--lid:#a35360 }
+    .gift-box:nth-child(3) { --box:#285e50;--lid:#3b7c6b }
+    .gift-box:nth-child(4) { --box:#5d4d79;--lid:#7b679a }
+    .gift-target {
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+      width:100%;min-height:61px;padding:6px 4px 8px;border:0;border-bottom:2px solid #dfbe7e;
+      background:linear-gradient(90deg,transparent 46%,#f3d598 46% 54%,transparent 54%),var(--lid);
+      color:#183a3c;font-size:13px;font-weight:800;
+    }
+    .gift-target:hover { filter:brightness(1.12) }
+    .gift-target:focus-visible { outline-offset:-3px }
+    .gift-bow { display:flex;gap:1px;height:11px }
+    .gift-bow::before,.gift-bow::after {
+      content:"";width:12px;height:8px;border:2px solid #ffe7aa;border-radius:70% 55% 43% 55%;
+      transform:rotate(22deg);background:var(--lid);
+    }
+    .gift-bow::after { transform:scaleX(-1) rotate(22deg) }
+    .gift-box-label { background:#fff2d4;border-radius:4px;padding:2px 6px }
+    .gift-sorted { display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:5px;min-height:60px;padding:6px }
+    .gift-sorted .gift-card { min-height:44px;padding:2px 4px;background:#ffffff20;border-color:#fff9 }
+    .gift-sorted .gift-formula { padding:3px 4px;font-size:13px }
+    .gift-sorted .gift-card:disabled { opacity:1;cursor:default;background:#e4f4e8;border-color:#e4f4e8 }
+    .gift-sorted .gift-card:disabled .gift-formula { background:transparent;color:#174b37 }
+    #gift-continue { margin-top:12px }
+    @media(max-width:600px) { .gift-boxes { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+    @media(max-width:480px) {
+      .gift-tray { grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px }
+    }
+    .snow-theme {
+      background:
+        radial-gradient(circle at 14px 12px,#d1f1ff4f 1px,transparent 2px) 0 0/52px 51px,
+        radial-gradient(ellipse at top right,#345a82,transparent 68%),
+        linear-gradient(148deg,#183a54,#101f3a);
+      border-color:#92c9de;
+      box-shadow:0 20px 45px #1f5b7d38;
+    }
+    .snow-theme h3 { font-size:clamp(28px,6vw,40px);line-height:1.12 }
+    .snow-theme .instruction { color:#ebf7ff;margin-bottom:16px }
+    .snow-theme :focus-visible { outline-color:#d8f6ff }
+    .snow-status { display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;color:#e1f3fb;font-size:13px }
+    #snow-time { font-variant-numeric:tabular-nums;margin-left:auto }
+    #snow-time[data-low="true"] { color:#ffe5a7;font-weight:800 }
+    .snow-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px }
+    .snow-flake {
+      position:relative;isolation:isolate;min-width:0;min-height:72px;overflow:hidden;
+      display:grid;place-items:center;padding:4px;border:1px solid #a3dff0a0;border-radius:14px;
+      background:linear-gradient(155deg,#244867,#142f49);color:#f0faff;
+    }
+    .snow-flake::before {
+      content:"❄";position:absolute;z-index:-1;color:#b9e8fb66;font-size:76px;line-height:1;
+    }
+    .snow-flake:hover:not(:disabled) { background:#34627d }
+    .snow-flake[aria-pressed="true"] { border-color:#f7e1a4;background:#3a6280;box-shadow:inset 0 0 0 2px #f7e1a4 }
+    .snow-flake[aria-pressed="true"]::after {
+      content:"✓";position:absolute;top:3px;right:6px;color:#ffeab5;font-weight:900;font-size:12px;
+    }
+    .snow-flake:disabled { cursor:default;opacity:1 }
+    .snow-formula {
+      display:inline-block;background:#112c43;border-radius:6px;padding:3px 6px;
+      font-size:clamp(14px,3vw,18px);font-weight:800;white-space:nowrap;
+    }
+    #snow-control { margin-top:12px }
+    @media(max-width:520px) { .snow-grid { grid-template-columns:repeat(3,minmax(0,1fr));gap:7px } }
+    .memory-theme {
+      background:
+        radial-gradient(circle at 17px 15px,#ffeab64d 1px,transparent 2px) 0 0/56px 58px,
+        radial-gradient(ellipse at top right,#34605c,transparent 72%),
+        linear-gradient(150deg,#203c48,#172a38 72%);
+      border-color:#cfb578;
+    }
+    .memory-theme h3 { font-size:clamp(28px,6vw,39px);line-height:1.14 }
+    .memory-theme .instruction { color:#ebf3ed;margin-bottom:16px }
+    .memory-theme .card-label,.memory-count { color:#f9dfa3 }
+    .memory-theme :focus-visible { outline-color:#ffebbf }
+    .memory-count { margin:0 0 10px;font-size:13px;font-weight:800 }
+    .memory-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px }
+    .memory-tile {
+      display:grid;place-items:center;min-height:85px;min-width:0;padding:4px;
+      border:1px solid #dab778;border-radius:12px;
+      background:repeating-linear-gradient(135deg,#fff1 0 1px,transparent 1px 9px),linear-gradient(150deg,#713946,#442b3e);
+      color:#ffdf9c;box-shadow:0 3px 0 #0004;
+    }
+    .memory-tile:nth-child(even) { background:repeating-linear-gradient(135deg,#fff1 0 1px,transparent 1px 9px),linear-gradient(150deg,#386b66,#284955) }
+    .memory-tile:hover:not([aria-disabled="true"]) { filter:brightness(1.14) }
+    .memory-ornament {
+      position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;
+      border:1px solid #ffe5aa;background:radial-gradient(circle at 34% 26%,#fff6cc,#f3cc7e 31%,#a4773e 90%);
+      color:#66462f;font-size:19px;box-shadow:0 3px 0 #0002;
+    }
+    .memory-ornament::before { content:"";position:absolute;width:10px;height:5px;top:-5px;border-radius:2px;background:#f8dc98 }
+    .memory-tile.memory-open { background:#eef8f5;color:#173f43;font-size:clamp(14px,3.3vw,19px);font-weight:800 }
+    .memory-tile.memory-match { background:#d8efdf;color:#144732;border-color:#77bd9e;box-shadow:inset 0 0 0 2px #77bd9e;cursor:default }
+    .memory-matches { margin:16px 0 0;padding-left:24px;color:#e8f4ee;font-size:15px }
+    .memory-matches li { padding:3px 0 }
+    .memory-theme #memory-replay { margin-top:14px;background:#f4d595;border-color:#f4d595;color:#19383e }
+    @media(max-width:420px) {
+      .memory-grid { grid-template-columns:repeat(3,minmax(0,1fr));gap:6px }
+      .memory-tile { min-height:65px;padding:4px 1px }
+    }
+    .rail-theme {
+      background:
+        radial-gradient(circle at 12px 16px,#edf8ff4b 1px,transparent 2px) 0 0/57px 53px,
+        linear-gradient(155deg,#284b62,#172d46 64%);
+      border-color:#b9ccd8;
+    }
+    .rail-theme h3 { font-size:clamp(28px,6vw,39px);line-height:1.14 }
+    .rail-theme .instruction { color:#eff8fa;margin-bottom:18px }
+    .rail-theme .card-label { color:#ffe2a2 }
+    .rail-theme :focus-visible { outline-color:#ffe5af }
+    .rail-track {
+      display:flex;align-items:center;gap:4px;
+      padding:13px 7px 16px;border:1px solid #b0d4e270;border-radius:12px;
+      background:#132d44b0;
+    }
+    .rail-car {
+      position:relative;flex:1 1 0;min-width:0;
+      display:grid;place-items:center;min-height:43px;padding:4px 2px;
+      background:linear-gradient(180deg,#cc6870,#853946);border:1px solid #ffc976;
+      border-radius:8px 8px 5px 5px;color:#fff7df;
+      font-size:clamp(13px,2.5vw,17px);font-weight:800;white-space:nowrap;
+    }
+    .rail-car:first-child { background:linear-gradient(180deg,#378076,#245b54) }
+    .rail-car::before,.rail-car::after {
+      content:"";position:absolute;width:12px;height:12px;bottom:-8px;
+      border:2px solid #e7c78c;border-radius:50%;background:#203c50;
+    }
+    .rail-car::before { left:12% }
+    .rail-car::after { right:12% }
+    .rail-gap { display:grid;justify-items:center;align-items:center;gap:2px }
+    .rail-slot {
+      display:grid;place-items:center;min-height:44px;min-width:46px;padding:4px 7px;
+      border:1px dashed #c2e9f5;border-radius:7px;background:#294c67;color:#f4fbff;
+      font-size:14px;font-weight:800;
+    }
+    button.rail-slot:hover { background:#3e6880 }
+    .rail-slot[aria-pressed="true"] { background:#ffe7ad;border:1px solid #ffe7ad;color:#2b3a42 }
+    .rail-slot.given { background:#284b48;color:#dbf6e8;border-style:solid;border-color:#87b7a3 }
+    .rail-arrow { color:#ffe1a0;font-size:21px;line-height:1 }
+    .rail-tickets { margin:16px 0 0 }
+    .rail-tickets legend { color:#ffe0a0 }
+    .rail-tickets .option { background:#ffedc7;color:#283d47;border-color:#d9b87b }
+    .rail-tickets .option:hover { background:#fff8df }
+    .rail-track.route-solved .rail-car { background:linear-gradient(180deg,#378076,#245b54) }
+    @media(max-width:540px) {
+      .rail-track { flex-direction:column;align-items:stretch;gap:8px;padding:10px 14px 19px }
+      .rail-car { flex:auto;min-height:36px;align-self:center;width:min(100%,126px) }
+      .rail-gap { grid-template-columns:1fr auto 1fr;column-gap:8px }
+      .rail-slot { grid-column:1;grid-row:1;justify-self:end }
+      .rail-arrow { grid-column:2;grid-row:1;transform:rotate(90deg) }
+    }
+    .workshop-theme {
+      background:
+        radial-gradient(circle at 15px 17px,#e7f4ff45 1px,transparent 2px) 0 0/52px 57px,
+        radial-gradient(ellipse at top right,#315b67,transparent 69%),
+        linear-gradient(152deg,#244256,#192f45 68%);
+      border-color:#ccbf98;
+    }
+    .workshop-theme h3 { font-size:clamp(27px,6vw,40px);line-height:1.14 }
+    .workshop-theme .card-label,.workshop-meta { color:#ffe0a2 }
+    .workshop-theme .instruction { color:#edf6fa;margin-bottom:18px }
+    .workshop-theme .primary { color:#203745;background:#f4d595;border-color:#f4d595 }
+    .workshop-theme .primary:hover { background:#ffebbd }
+    .workshop-theme :focus-visible { outline-color:#ffe5af }
+    .workshop-meta { display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:750 }
+    .workshop-clock { min-width:4ch;text-align:end;font-variant-numeric:tabular-nums }
+    .workshop-clock[data-low="true"] { color:#ffb6a3 }
+    .workshop-prompt { margin:13px 0 0;font-size:clamp(17px,4.7vw,24px);font-weight:800;color:#fff3d2 }
+    .workshop-board { display:grid;gap:10px;margin-top:14px }
+    .workshop-board.boxes { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    .workshop-board.boxes.gift-tray .gift-card { min-height:64px }
+    .workshop-board.schemes { grid-template-columns:repeat(2,minmax(0,1fr));gap:9px }
+    .workshop-board.schemes .snow-flake { min-height:56px }
+    .workshop-board.schemes .snow-formula { white-space:normal }
+    .workshop-board .option { min-height:46px;white-space:normal }
+    .workshop-field {
+      display:grid;grid-template-columns:minmax(0,1fr) minmax(108px,.43fr);align-items:center;gap:10px;
+      padding:11px;border:1px solid #9ac2d173;border-radius:10px;background:#132b3d8c;
+    }
+    .workshop-field.equation-entry { grid-template-columns:1fr }
+    .experiment-add { justify-self:start }
+    .experiment-samples { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px }
+    .experiment-sample {
+      min-width:0;padding:8px;border:1px solid #9ac2d173;border-radius:12px;
+      background:#132b3d8c;text-align:center;color:#e2f2fa;
+    }
+    .experiment-sample h4 { margin:4px 0;font-size:14px;color:#fff0c8 }
+    .experiment-sample p { margin:6px 0 2px;font-size:13px }
+    .experiment-tube {
+      position:relative;overflow:hidden;width:28px;height:62px;margin:9px auto;
+      border:2px solid #b6dfeb;border-top-width:3px;border-radius:4px 4px 14px 14px;
+      background:linear-gradient(90deg,#e7fbff31,transparent 48%,#e7fbff1c);
+    }
+    .experiment-liquid {
+      position:absolute;inset:40% 1px 1px;border-radius:1px 1px 11px 11px;
+      background:#cfebf16b;transition:background .25s;
+    }
+    .experiment-tube[data-effect="red"] .experiment-liquid { background:#ed5264 }
+    .experiment-tube[data-effect="blue"] .experiment-liquid { background:#58aaff }
+    .experiment-tube[data-effect="purple"] .experiment-liquid { background:#a477e8 }
+    .experiment-tube[data-effect="yellow"] .experiment-liquid { background:#f4d351 }
+    .experiment-tube[data-effect="pink"] .experiment-liquid { background:#ed5ea9 }
+    .experiment-tube[data-effect="precipitate"] .experiment-liquid::after {
+      content:"";position:absolute;inset:auto 0 0;height:36%;border-radius:1px 1px 11px 11px;background:#fff
+    }
+    .experiment-tube[data-effect="gas"] .experiment-liquid::after {
+      content:"";position:absolute;bottom:4px;left:3px;width:5px;height:5px;
+      border:1px solid #fff;border-radius:50%;box-shadow:8px -8px 0 -1px #fff,4px -17px 0 -1px #fff;
+      animation:experiment-bubbles .85s ease-out infinite alternate;
+    }
+    @keyframes experiment-bubbles { to { transform:translateY(-7px) } }
+    @media (prefers-reduced-motion:reduce) {
+      .experiment-liquid { transition:none }
+      .experiment-tube[data-effect="gas"] .experiment-liquid::after { animation:none }
+    }
+    .workshop-field label { margin:0;color:#f2f5ed;font-size:clamp(13px,2vw,15px);font-weight:700 }
+    .workshop-field input,.workshop-field select {
+      width:100%;min-width:0;min-height:44px;border:1px solid #adc3c655;border-radius:8px;
+      padding:8px;background:#edf7f9;color:#183445;font:inherit;font-size:16px;
+    }
+    .workshop-equation { border:1px solid #9ac2d173;border-radius:10px;padding:12px;background:#132b3d8c;margin:0;min-width:0 }
+    .workshop-equation legend { padding:0 7px;font-weight:800;color:#ffe3a8 }
+    .workshop-equation .workshop-field { border:0;background:none;padding:4px }
+    .workshop-coeffs { display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px }
+    .workshop-coeffs .workshop-field { display:grid;grid-template-columns:auto auto;align-items:center;gap:4px;padding:1px }
+    .workshop-coeffs input[aria-invalid="true"] { border-color:#e53c48;background:#fff0f0 }
+    .workshop-coeffs input { width:2.6ch;min-width:30px;padding:4px;text-align:center }
+    .workshop-coeffs label { white-space:nowrap }
+    .workshop-operator { color:#ffe3a8;font-weight:800;align-self:flex-start;line-height:46px }
+    .workshop-field-error { grid-column:1/-1;margin:0;color:#ffe3a8;font-size:13px }
+    .workshop-field [aria-invalid="true"] { border:2px solid #ffb49d }
+    .workshop-field:has([aria-invalid="true"]) { border-color:#ffb49d }
+    .workshop-field input::placeholder { color:#587181 }
+    #workshop-next { margin-top:14px }
+    @media(max-width:500px) {
+      .workshop-field { grid-template-columns:1fr;gap:6px }
+      .workshop-coeffs { gap:5px }
+      .workshop-board.schemes { grid-template-columns:1fr }
+    }
+  </style>
+  <link rel="stylesheet" href="winter.css">
+</head>
+ <body>
+  <div class="shell">
+   <header class="topbar">
+    <div class="brand">
+     <span class="brand-mark" aria-hidden="true">⚗</span>
+    </div>
+    <span class="top-note">24 дня открытий · Химия, 8 класс</span>
+   </header>
+   <main id="main-content">
+    <section id="calendar-view" class="view active" aria-labelledby="main-title">
+     <div class="hero winter-scene">
+      <div>
+       <h1 id="main-title" tabindex="-1">Химический<br>адвент-календарь</h1>
+       <p>Проводи виртуальные опыты, собирай цепочки реакций и зажигай окна зимней лаборатории</p>
+      </div>
+      <div class="lab-scene" data-lab aria-hidden="true"></div>
+     </div>
+     <div class="progress-panel" aria-label="Прогресс календаря">
+      <div class="progress-row">
+       <span>Твой прогресс</span><strong id="progress-label">0 из 24 заданий</strong>
+      </div>
+      <div class="bar" role="progressbar" aria-label="Решённые задания" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0" id="progress-bar">
+       <div class="bar-fill" id="progress-fill"></div>
+      </div>
+     </div>
+     <div id="storage-status" class="storage-status" role="status" aria-live="polite"></div>
+     <div class="calendar-heading">
+      <h2>Окошки декабря</h2>
+      <span>Выбери любой день</span>
+     </div>
+     <div id="completion" class="completion" hidden><button id="show-result" class="primary" type="button">Посмотреть результат</button></div>
+     <div id="calendar-grid" class="calendar" aria-label="Дни декабря"></div>
+     <p class="small-foot">Каждое окошко можно открыть снова в любой момент ✦</p>
+    </section>
+    <section id="day-view" class="view" aria-labelledby="day-title">
+     <div class="detail-wrap">
+      <button id="back-top" class="back-link" type="button"><span aria-hidden="true">←</span> К календарю</button>
+      <div class="day-head">
+       <h2 id="day-title" tabindex="-1">День 1</h2>
+       <p>Немного химии, немного праздничного настроения</p>
+      </div>
+      <article id="day-card" class="question-card">
+       <div class="card-label">
+        <span aria-hidden="true">✦</span> <span id="day-card-label">Химическая задача</span>
+       </div>
+       <h3 id="question-text"></h3>
+       <p class="instruction" id="answer-guide"></p>
+       <fieldset id="options" class="options" hidden>
+        <legend id="options-label"></legend>
+        <div id="option-buttons" class="option-buttons"></div>
+       </fieldset>
+       <div id="typed-answer">
+        <label for="answer-input">Твой ответ</label>
+        <input id="answer-input" class="canva-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="answer-guide" placeholder="Впиши ответ здесь">
+       </div>
+       <div id="workshop-game" hidden>
+        <div class="workshop-meta">
+         <span id="workshop-step" aria-live="polite"></span><span id="workshop-clock" class="workshop-clock" role="timer" hidden></span>
+        </div>
+        <p id="workshop-prompt" class="workshop-prompt" hidden></p>
+        <div id="workshop-board" class="workshop-board" role="group" aria-label="Варианты и поля ответов"></div>
+        <button id="workshop-next" class="primary" type="button" hidden>Начать раунд</button>
+       </div>
+       <div id="gift-game" hidden>
+        <div class="gift-round"><strong id="gift-round-label"></strong><span id="gift-count" aria-live="polite"></span></div>
+        <div id="gift-tray" class="gift-tray" aria-label="Подарки на столе"></div>
+        <div class="gift-boxes" id="gift-boxes" aria-label="Коробки для подарков"></div>
+        <button id="gift-continue" class="primary" type="button" hidden>Следующий раунд</button>
+       </div>
+       <div id="reaction-snow" class="snow-grid" role="group" aria-label="Снежинки с веществами" hidden></div>
+       <div id="snow-game" hidden>
+        <div class="snow-status"><strong id="snow-round"></strong><span id="snow-time" role="timer"></span></div>
+        <div id="snow-grid" class="snow-grid" aria-label="Снежинки с формулами"></div>
+        <button id="snow-control" class="primary" type="button" hidden>Начать раунд на скорость</button>
+       </div>
+       <div id="memory-game" hidden>
+        <p id="memory-count" class="memory-count" aria-live="polite"></p>
+        <div id="memory-grid" class="memory-grid" role="group" aria-label="Карточки мемори"></div>
+        <ul id="memory-matches" class="memory-matches" aria-label="Найденные пары" aria-live="polite" hidden></ul>
+        <button id="memory-replay" class="primary" type="button" hidden>Сыграть ещё раз</button>
+       </div>
+       <div id="rail-game" hidden>
+        <div id="rail-track" class="rail-track" role="group" aria-label="Маршрут превращений"></div>
+        <fieldset class="options rail-tickets">
+         <legend>Билеты с реагентами</legend>
+         <div id="rail-tickets" class="option-buttons"></div>
+        </fieldset>
+       </div>
+       <div class="actions">
+        <button id="check-button" class="primary" type="button"><span aria-hidden="true">✓</span> Проверить</button> <button id="hint-button" aria-controls="hint-text" aria-expanded="false" class="secondary" type="button"><span aria-hidden="true">♡</span> <span id="hint-label">Показать подсказку</span></button>
+       </div>
+       <div id="feedback" class="feedback" tabindex="-1" role="status" aria-live="polite"></div>
+       <div id="hint-text" class="hint"></div>
+      </article>
+      <div class="extra-grid">
+       <div class="extra">
+        <div id="extra-label" class="mini"></div>
+        <p id="extra-text"></p>
+       </div>
+      </div>
+      <nav class="bottom-nav" aria-label="Навигация по календарю">
+       <button id="back-bottom" class="nav-button" type="button"><span aria-hidden="true">▦</span> К дням</button> <button id="next-button" class="primary" type="button"><span id="next-label">Далее</span> <span aria-hidden="true">→</span></button>
+      </nav>
+     </div>
+    </section>
+    <section id="final-view" class="view" aria-labelledby="final-title">
+     <div class="final">
+      <div class="final-banner winter-scene">
+       <div class="lab-scene" data-lab aria-hidden="true"></div>
+      </div>
+      <h2 id="final-title" tabindex="-1">Твой результат</h2>
+      <p id="final-incomplete-copy">Пусть любопытство и дальше помогает тебе совершать открытия!</p>
+      <div id="final-complete-copy" hidden>
+       <p>Все 24 задания выполнены. От первых формул до финального поезда — это твой результат. Есть чем гордиться!</p>
+       <p>С наступающим Новым Годом! Пусть на каникулах получится как следует отдохнуть, а в новом году найдётся время на то, что тебе правда интересно.</p>
+      </div>
+      <div class="final-score">
+       <strong id="final-count">0 / 24</strong><span>заданий решено верно</span>
+      </div>
+      <button id="final-back" class="primary" type="button"><span aria-hidden="true">▦</span> Вернуться к календарю</button>
+     </div>
+    </section>
+   </main>
+   <footer class="footer">
+    <span style="font-kerning:normal">Создано tania_o_chem</span>
+   </footer>
+  </div>
+  <script>
+    const defaultRailTickets = ["HCl", "CO₂", "N₂", "H₂O", "NaOH", "O₂"];
+    const indicatorLabels = ["Кислота", "Нейтральный раствор", "Щёлочь"];
+    const baseEquationCorrections = [
+      {label:"2NaOH + H₂SO₄ → Na₂SO₄ + H₂O",input:"equation",answer:"2NaOH + H₂SO₄ → Na₂SO₄ + 2H₂O",hint:"Формулы веществ верны. Сравни число атомов водорода по обе стороны стрелки."},
+      {label:"Ca(OH)₂ + 2HCl → CaCl + 2H₂O",input:"equation",answer:"Ca(OH)₂ + 2HCl → CaCl₂ + 2H₂O",hint:"Проверь формулу соли по валентностям кальция и хлора."}
+    ];
+    const days = [
+      {q:"Подарки перепутали", guide:"Нажми на подарок с формулой, затем на нужную коробку. Чтобы переложить подарок, нажми на него в коробке.", kind:"gifts", hint:"Посмотри на состав. У оксидов два элемента, один из них кислород. У кислот в начале формулы обычно H, у оснований есть группа OH. В формулах солей ищи металл и кислотный остаток.", activity:"Выбери трек, с которого начался бы твой декабрьский плейлист. Поставь его сейчас, если хочется."},
+      {
+        q:"Подарки по названиям",guide:"Найди коробку с формулой названного вещества. На каждое название — 12 секунд.",kind:"workshop",
+        rounds:[
+          {prompt:"Оксид магния",choices:["MgO","MnO","Mg(OH)₂","MnO₂"],answer:"MgO",seconds:12,hint:"Оксид состоит из двух элементов, один из которых — кислород."},
+          {prompt:"Гидроксид кальция",choices:["CaO","KOH","Ca(OH)₂","K₂O"],answer:"Ca(OH)₂",seconds:12,hint:"В гидроксиде есть группа OH. Сравни валентность кальция и валентность этой группы."},
+          {prompt:"Хлорид натрия",choices:["Na₂O","NaCl","NaOH","KCl"],answer:"NaCl",seconds:12,hint:"Нужна соль из натрия и хлорида. Проверь оба символа в формуле."},
+          {prompt:"Оксид серы(VI)",choices:["SO₂","H₂SO₄","SO₃","Na₂SO₃"],answer:"SO₃",seconds:12,hint:"Валентность серы здесь VI, валентность кислорода II. Сколько атомов кислорода приходится на один атом серы?"},
+          {prompt:"Сульфат натрия",choices:["Na₂SO₄","Na₂SO₃","NaHSO₄","K₂SO₄"],answer:"Na₂SO₄",seconds:12,hint:"Проверь металл и название кислотного остатка. Сульфат и сульфит отличаются числом атомов кислорода."},
+          {prompt:"Оксид марганца(IV)",choices:["MnO","MgO","MnO₂","Mg(OH)₂"],answer:"MnO₂",seconds:12,hint:"Сначала проверь символ марганца. Затем сравни валентности марганца и кислорода."},
+          {prompt:"Оксид калия",choices:["CaO","KOH","K₂O","Ca(OH)₂"],answer:"K₂O",seconds:12,hint:"Проверь символ калия и число атомов металла в оксиде."},
+          {prompt:"Хлорид кальция",choices:["CaCl₂","KCl","CaO","Ca(OH)₂"],answer:"CaCl₂",seconds:12,hint:"Хлорид — это соль. Сколько атомов хлора нужно на один атом кальция?"},
+          {prompt:"Нитрат магния",choices:["Mg(NO₃)₂","Mn(NO₃)₂","MgCl₂","MgSO₄"],answer:"Mg(NO₃)₂",seconds:12,hint:"Магний и марганец обозначаются разными символами. Проверь также формулу нитратного остатка."},
+          {prompt:"Карбонат калия",choices:["CaCO₃","K₂CO₃","K₂SO₄","CaSO₄"],answer:"K₂CO₃",seconds:12,hint:"Найди символ калия и остаток угольной кислоты."}
+        ],
+        hint:"Сначала определи класс вещества по названию. Затем проверь символы элементов, группы и индексы.",wish:"Пусть сегодня найдётся время на любимое занятие. Даже десять минут считаются."
+      },
+      {
+        q:"Оксиды на ледовой станции",guide:"Впиши формулу продукта. Если при обычных условиях реакции с водой нет, поставь «−».",kind:"workshop",
+        rounds:[{fields:[
+          {label:"Na₂O + H₂O →",answer:"NaOH",hint:"Подумай, какой класс веществ образуется при реакции основного оксида с водой. Проверь индексы."},
+          {label:"CuO + H₂O →",answer:"-",hint:"Вспомни, все ли основные оксиды взаимодействуют с водой."},
+          {label:"SO₃ + H₂O →",answer:"H₂SO₄",hint:"Сравни формулы серной и сернистой кислот. Какой оксид соответствует каждой из них?"},
+          {label:"SiO₂ + H₂O →",answer:"-",hint:"Вспомни, взаимодействует ли оксид кремния с водой при обычных условиях."},
+          {label:"CaO + H₂O →",answer:"Ca(OH)₂",hint:"Сопоставь валентность кальция и группы OH. Проверь скобки и индекс."},
+          {label:"SO₂ + H₂O →",answer:"H₂SO₃",hint:"Сравни формулы серной и сернистой кислот. Какой оксид соответствует каждой из них?"}
+        ],hint:"Кислотные оксиды при реакции с водой дают кислоты, а основные — основания. Вспомни, какие из этих оксидов с водой не взаимодействуют."}],
+        hint:"Вводи только формулу продукта. Индексы можно набрать обычными цифрами.",activity:"Найди вокруг что-нибудь, что выглядит по-зимнему. Можно сфотографировать или просто заметить."
+      },
+      {
+        q:"Соль, вода и коэффициенты",guide:"В первом раунде предскажи продукты, во втором уравняй обе реакции.",kind:"workshop",
+        rounds:[
+          {prompt:"Впиши продукты через плюс или запятую. Коэффициенты в первом раунде не нужны.",fields:[
+            {label:"CaO + HCl →",input:"products",answer:["CaCl₂","H₂O"],hint:"В соли соедини кальций с остатком хлороводородной кислоты. Проверь, записаны ли два продукта."},
+            {label:"Al₂O₃ + HNO₃ →",input:"products",answer:["Al(NO₃)₃","H₂O"],hint:"Сопоставь валентности алюминия и нитратной группы. Проверь, нужны ли скобки в формуле соли, и запиши второй продукт."}
+          ],hint:"Запиши обе формулы в одном поле через плюс или запятую. Соль состоит из металла оксида и кислотного остатка."},
+          {prompt:"Впиши коэффициент перед каждой формулой. Если коэффициент равен 1, тоже впиши 1.",groups:[
+            {title:"Первая реакция",fields:[{label:"CaO",answer:"1",input:"integer"},{label:"HCl",answer:"2",input:"integer"},{label:"CaCl₂",answer:"1",input:"integer"},{label:"H₂O",answer:"1",input:"integer"}]},
+            {title:"Вторая реакция",fields:[{label:"Al₂O₃",answer:"1",input:"integer"},{label:"HNO₃",answer:"6",input:"integer"},{label:"Al(NO₃)₃",answer:"2",input:"integer"},{label:"H₂O",answer:"3",input:"integer"}]}
+          ],hint:"Пересчитай атомы по обе стороны стрелки. В первой реакции начни с хлора, во второй — с алюминия, затем сверь число нитратных групп."}
+        ],
+        hint:"И основной оксид кальция, и амфотерный оксид алюминия реагируют с кислотой с образованием соли и воды. При уравнивании меняй только коэффициенты перед формулами.",activity:"Придумай, что можно подарить на Новый год двум или трём людям. Запиши по одной идее для каждого, чтобы потом не вспоминать в последний момент."
+      },
+      {q:"Химическое мемори",guide:"Переворачивай по две карточки. Подбери к каждому оксиду соответствующую кислоту или основание.",kind:"memory",hint:"Кислотный оксид ищет пару среди кислот, основной — среди оснований. Ищи общий элемент, кроме кислорода. Чтобы различить пары SO₂ и SO₃, сравни число атомов кислорода в оксидах и кислотах.",activity:"Вспомни мем или смешной момент, который до сих пор тебя веселит. Если хочется, поделись им с тем, кто оценит."},
+      {
+        q:"Моль на весах",guide:"Реши четыре коротких задачи. В каждое поле впиши только число.",kind:"workshop",
+        rounds:[{fields:[
+          {label:"Рассчитай количество вещества воды H₂O массой 90 г. Ответ запиши в молях.",answer:"5",input:"decimal",hint:"Найди молярную массу воды и раздели массу порции на неё."},
+          {label:"Рассчитай количество вещества кислорода O₂ объёмом 67,2 дм³ при нормальных условиях. Ответ запиши в молях.",answer:"3",input:"decimal",hint:"Раздели объём порции на молярный объём газа при н. у."},
+          {label:"Порция азота содержит 1,204 × 10²⁴ молекул N₂. Рассчитай количество вещества азота. Ответ запиши в молях.",answer:"2",input:"decimal",hint:"Раздели число молекул на постоянную Авогадро. Проверь степени десятки при делении."},
+          {label:"Порция углекислого газа содержит 1,806 × 10²⁴ молекул CO₂. Рассчитай её массу. Ответ запиши в граммах и округли до целого числа.",answer:"132",input:"decimal",hint:"Сначала найди количество вещества по числу молекул. Затем используй молярную массу CO₂."}
+        ],hint:"Для расчёта по массе используй молярную массу, по объёму газа — молярный объём. Число молекул связано с количеством вещества через постоянную Авогадро. В последней задаче сначала найди количество вещества."}],
+        hint:"Смотри, какая величина дана и в каких единицах требуется ответ.",activity:"Выбери фото или скриншот этого года, за которым стоит хорошая история. Добавь его в избранное."
+      },
+      {q:"Поймай кислоты", guide:"Нажми на все снежинки с формулами кислот, затем нажми «Проверить». Повторное нажатие снимает выбор.", kind:"snowflakes", hint:"Ищи водород в начале формулы и кислотный остаток после него. Если формула начинается с металла, подумай, может ли это быть солью.", wish:"Пусть сегодня хотя бы один план сработает именно так, как ты задумал."},
+      {
+        q:"Кислоты и их имена",guide:"Для каждой формулы найди верное название среди похожих вариантов.",kind:"workshop",questions:true,
+        rounds:[
+          {prompt:"H₂SO₃",choices:["Серная кислота","Сернистая кислота","Сероводородная кислота"],answer:"Сернистая кислота",hint:"Сравни формулу с серной кислотой: у этой кислоты на один атом кислорода меньше."},
+          {prompt:"H₂S",choices:["Сернистая кислота","Хлороводородная кислота","Сероводородная кислота"],answer:"Сероводородная кислота",hint:"Это бескислородная кислота. Какой элемент связан с водородом?"},
+          {prompt:"HNO₃",choices:["Азотная кислота","Азотистая кислота","Фосфорная кислота"],answer:"Азотная кислота",hint:"Какой элемент, кроме водорода и кислорода, входит в состав кислоты?"},
+          {prompt:"H₃PO₄",choices:["Угольная кислота","Фосфорная кислота","Серная кислота"],answer:"Фосфорная кислота",hint:"Какой элемент обозначен символом P?"},
+          {prompt:"H₂SO₄",choices:["Сернистая кислота","Серная кислота","Сероводородная кислота"],answer:"Серная кислота",hint:"У двух кислородсодержащих кислот серы сравни число атомов кислорода."},
+          {prompt:"HCl",choices:["Бромоводородная кислота","Сероводородная кислота","Хлороводородная кислота"],answer:"Хлороводородная кислота",hint:"Прочитай символ элемента, связанного с водородом."},
+          {prompt:"HBr",choices:["Хлороводородная кислота","Бромоводородная кислота","Сероводородная кислота"],answer:"Бромоводородная кислота",hint:"Это бескислородная кислота. Какой галоген входит в её состав?"},
+          {prompt:"HF",choices:["Хлороводородная кислота","Фтороводородная кислота","Бромоводородная кислота"],answer:"Фтороводородная кислота",hint:"Найди в формуле символ галогена, связанного с водородом."},
+          {prompt:"H₂CO₃",choices:["Угольная кислота","Сернистая кислота","Кремниевая кислота"],answer:"Угольная кислота",hint:"Какой элемент обозначен символом C?"},
+          {prompt:"H₂SiO₃",choices:["Угольная кислота","Кремниевая кислота","Серная кислота"],answer:"Кремниевая кислота",hint:"Какой элемент обозначен символом Si?"}
+        ],
+        hint:"Обрати внимание на элемент в кислотном остатке и число атомов кислорода.",activity:"Вспомни три самых ярких момента этого года. Какой из них ты бы с удовольствием прожил ещё раз?"
+      },
+      {
+        q:"Паспорта кислотных остатков",guide:"Для каждой кислоты подпиши название её кислотного остатка. Выбери из списка.",kind:"workshop",
+        rounds:[
+          {names:["Карбонат","Сульфид","Хлорид","Бромид"],fields:[
+            {label:"HCl",answer:"Хлорид"},{label:"HBr",answer:"Бромид"},
+            {label:"H₂S",answer:"Сульфид"},{label:"H₂CO₃",answer:"Карбонат"}
+          ],hint:"Мысленно убери начальные атомы водорода. У бескислородных кислот останется символ одного элемента."},
+          {names:["Нитрат","Фосфат","Сульфит","Сульфат"],fields:[
+            {label:"H₂SO₄",answer:"Сульфат"},{label:"HNO₃",answer:"Нитрат"},
+            {label:"H₂SO₃",answer:"Сульфит"},{label:"H₃PO₄",answer:"Фосфат"}
+          ],hint:"Найди центральный элемент кислотного остатка. Если он одинаковый, сравни число атомов кислорода."}
+        ],
+        hint:"Сравни остатки с одинаковым центральным элементом. Разница в одном атоме кислорода меняет название.",activity:"Налей себе чай, какао или другой любимый напиток и устрой пятиминутный перерыв."
+      },
+      {
+        q:"Какие реакции идут?",guide:"Отметь все схемы, в которых при обычных условиях идёт реакция. Кислоты разбавлены, растворимые вещества даны в водных растворах.",kind:"workshop",
+        rounds:[{cards:[["Cu + HCl"],["Mg + HCl",true],["CuO + H₂SO₄",true],["Na₂CO₃ + HCl",true],["KOH + HNO₃",true],["NaCl + HNO₃"],["BaCl₂ + H₂SO₄",true],["SiO₂ + HCl"]],hint:"Для металла проверь его положение относительно водорода. При обмене проверь, может ли появиться газ, осадок или вода."}],
+        hint:"Проверь каждую пару веществ, используя свойства кислот и ряд активности.",activity:"Напиши или позвони другу, с которым давно не общались. Если хочется увидеться, предложи день для встречи."
+      },
+      {
+        q:"Потерянные реагенты",guide:"Впиши по одной формуле реагента в каждый пропуск. Коэффициенты уже расставлены. В первом уравнении серная кислота разбавленная.",kind:"workshop",
+        rounds:[{fields:[
+          {label:"___ + H₂SO₄ → ZnSO₄ + H₂↑",answer:"Zn",hint:"Какой металл перешёл в состав полученной соли?"},
+          {label:"NaOH + ___ → NaCl + H₂O",answer:"HCl",hint:"В этой нейтрализации кислотный остаток нужно восстановить по составу соли."},
+          {label:"CuO + 2 ___ → Cu(NO₃)₂ + H₂O",answer:"HNO₃",hint:"Найди кислотный остаток в соли. Добавь к нему столько атомов H, сколько нужно для нейтральной формулы кислоты."},
+          {label:"___ + 2HBr → 2NaBr + H₂O + CO₂↑",answer:"Na₂CO₃",hint:"Подбери среднюю соль. По газу определи кислотный остаток, по полученной соли — металл."}
+        ]}],
+        hint:"Начни с продуктов. Состав соли подсказывает, какой металл или кислотный остаток должен быть в пропущенном реагенте.",activity:"Укрась своё рабочее место к праздникам. Хватит одной детали — бумажной снежинки, гирлянды или открытки у лампы."
+      },
+      {
+        q:"Что реагирует с H₂SO₄?",guide:"Выбери все вещества, которые реагируют с разбавленной серной кислотой, и нажми «Проверить».",kind:"reaction-snow",
+        cards:[
+          ["Cu"],["BaCl₂",true],["CO₂"],["NaOH",true],["ZnCl₂"],
+          ["Zn",true],["NaNO₃"],["CuO",true],["HCl"],["Na₂CO₃",true],
+          ["SiO₂"],["Mg",true]
+        ],
+        hint:"Вспомни свойства кислот. Проверь активность металлов и подумай, в каких реакциях образуется осадок, выделяется газ или получается вода.",activity:"Запланируй зимнее развлечение на выходные. Можно сходить на каток, заглянуть на ярмарку или прогуляться там, где уже зажглись гирлянды."
+      },
+      {
+        q:"Щёлочи под снегом",guide:"Отметь все формулы щелочей. Затем нажми «Проверить».",kind:"workshop",
+        rounds:[{cards:[["NaOH",true],["Cu(OH)₂"],["KOH",true],["K₂O"],["Fe(OH)₃"],["Ba(OH)₂",true],["Na₂CO₃"],["LiOH",true],["Mg(OH)₂"],["H₂SO₄"]],
+          hint:"Проверь, является ли вещество основанием и растворяется ли оно в воде."}],
+        hint:"Щёлочи — растворимые в воде основания. Воспользуйся таблицей растворимости.",activity:"Выбери одну вещь, которую тебе хочется сделать до конца декабря. Запиши её в заметки или придумай, когда за неё возьмёшься."
+      },
+      {q:"Поезд превращений",guide:"Нажми на знак вопроса над стрелкой, выбери билет с реагентом и проверь весь маршрут.",kind:"rail",stations:["Ca","CaO","Ca(OH)₂","CaCO₃"],reactants:["O₂","H₂O","CO₂"],tickets:[...defaultRailTickets,"H₂","CO"],given:0,hint:"Сначала получи из кальция оксид. Затем преврати его в гидроксид. Для последнего перехода вспомни, какой кислотный оксид даёт карбонаты.", activity:"Представь, что у поезда из задания есть ещё одна остановка. Куда бы ты поехал на один день?"},
+      {
+        q:"Новогодняя лаборатория индикаторов",kind:"workshop",
+        guide:"В пробирках — кислота, щёлочь и нейтральный раствор. В каждом раунде бери свежие пробы. Добавь индикатор и определи растворы по окраске.",
+        rounds:[
+          {prompt:"Лакмус",experiment:{button:"Добавить лакмус",results:[["red","Красная окраска"],["blue","Синяя окраска"],["purple","Фиолетовая окраска"]]},
+            names:indicatorLabels,fields:[
+              {label:"Пробирка А",answer:"Кислота"},{label:"Пробирка Б",answer:"Щёлочь"},{label:"Пробирка В",answer:"Нейтральный раствор"}
+            ],hint:"Сравни цвет лакмуса в этой пробирке с его окраской в разных средах."},
+          {prompt:"Метилоранжевый. Найди пробирку с кислотой.",experiment:{button:"Добавить метилоранжевый",results:[["yellow","Жёлтая окраска"],["red","Красная окраска"],["yellow","Жёлтая окраска"]]},
+            names:["Пробирка А","Пробирка Б","Пробирка В"],fields:[{label:"В какой пробирке кислота?",answer:"Пробирка Б"}],
+            hint:"В этом опыте метилоранжевый в нейтральном растворе и в щёлочи окрашен одинаково. Ищи пробирку с отличающейся окраской."},
+          {prompt:"Фенолфталеин. Найди только щёлочь.",experiment:{button:"Добавить фенолфталеин",results:[["clear","Раствор бесцветный"],["pink","Малиновая окраска"],["clear","Раствор бесцветный"]]},
+            names:["Пробирка А","Пробирка Б","Пробирка В"],fields:[{label:"В какой пробирке щёлочь?",answer:"Пробирка Б"}],
+            hint:"Фенолфталеин бесцветен в кислой и нейтральной среде. Ищи пробирку, в которой появилась окраска."}
+        ],
+        hint:"Смотри, какой индикатор добавлен. Один и тот же цвет у разных индикаторов может означать разные среды.",activity:"Выбери новогодний или рождественский фильм или мультфильм. Реши, в какой вечер его посмотришь."
+      },
+      {
+        q:"Исправь уравнение",kind:"workshop",
+        guide:"Отметь все уравнения с ошибками. Затем запиши их в исправленном виде. Стрелку можно набрать как →, -> или =.",
+        rounds:[
+          {prompt:"Отметь все уравнения, в которых допущены ошибки.",cards:[
+            ...baseEquationCorrections.map(field => [field.label,true]),
+            ["KOH + HCl → KCl + H₂O"],
+            ["CuSO₄ + 2KOH → Cu(OH)₂↓ + K₂SO₄"],
+            ["Mg(OH)₂ + 2HNO₃ → Mg(NO₃)₂ + 2H₂O"],
+            ["FeCl₂ + 2NaOH → Fe(OH)₂↓ + 2NaCl"]
+          ],hint:"Проверь формулы веществ по валентностям и сравни число атомов каждого элемента по обе стороны стрелки.",
+            incorrectFeedback:"Перепроверь выбранные уравнения. Проверь формулы веществ и посчитай атомы по обе стороны стрелки."},
+          {prompt:"Теперь впиши исправленные уравнения целиком.",fields:baseEquationCorrections}
+        ],
+        hint:"Сначала проверь формулы веществ, затем пересчитай атомы по обе стороны стрелки.",activity:"Помечтай о 2027 годе и запиши пять идей. Чему хочется научиться? Куда съездить? Что попробовать впервые? Выбери одну идею, которую хочется превратить в план."
+      },
+      {
+        q:"Что реагирует с NaOH?",guide:"Выбери все вещества, которые реагируют с водным раствором гидроксида натрия в обычных условиях, и нажми «Проверить».",kind:"reaction-snow",
+        cards:[
+          ["KOH"],["HCl",true],["MgO"],["CO₂",true],["NaCl"],
+          ["CuSO₄",true],["KNO₃"],["FeCl₃",true],["CuO"],["H₂SO₄",true],
+          ["SO₂",true],["K₂SO₄"]
+        ],
+        hint:"Проверь кислоты, кислотные оксиды и соли, из которых можно получить нерастворимый гидроксид.",activity:"Придумай подарок себе на Новый год. Это может быть что-то, о чём давно мечтаешь, или целый вечер за любимым занятием."
+      },
+      {
+        q:"Этикетки для солей",kind:"workshop",
+        guide:"Составь формулу каждой соли по названию. Индексы можно вводить обычными цифрами. Если в формуле несколько одинаковых многоатомных остатков, возьми остаток в скобки.",
+        rounds:[{fields:[
+          {label:"Хлорид кальция",answer:"CaCl₂",hint:"Сравни валентности кальция и хлора."},
+          {label:"Карбонат натрия",answer:"Na₂CO₃",hint:"Сравни валентности натрия и остатка угольной кислоты."},
+          {label:"Сульфат железа(III)",answer:"Fe₂(SO₄)₃",hint:"Число III относится к железу. Сопоставь его валентность с валентностью сульфатного остатка."},
+          {label:"Нитрат магния",answer:"Mg(NO₃)₂",hint:"Сколько нитратных групп нужно на один атом магния? Проверь скобки."},
+          {label:"Фосфат калия",answer:"K₃PO₄",hint:"Найди остаток фосфорной кислоты и сравни его валентность с валентностью калия."}
+        ]}],
+        hint:"Запиши символ металла и формулу кислотного остатка. Подбери индексы по их валентностям.",activity:"Найди пять поводов похвалить себя за этот год. Вспомни, чему ты научился, с чем справился или на что решился. Маленькие победы тоже считаются."
+      },
+      {q:"Поезд превращений",guide:"Нажми на знак вопроса над стрелкой, выбери билет с реагентом и проверь весь маршрут.",kind:"rail",stations:["H₂","H₂S","Na₂S","Ag₂S"],reactants:["S","NaOH","AgNO₃"],tickets:["NaCl","AgNO₃","O₂","NaOH","S","HCl","Ag","NaNO₃"],given:0,hint:"Сначала реакция соединения, затем полная нейтрализация до средней соли. На последнем переходе нужна растворимая соль серебра.", wish:"Пусть впереди будет встреча, после которой захочется сказать «давай ещё как-нибудь»."},
+      {
+        q:"Какие реакции солей идут?",kind:"workshop",
+        guide:"Отметь все пары, между которыми идёт реакция. Соли и щёлочи даны в виде водных растворов, кислоты разбавлены.",
+        rounds:[{cards:[
+          ["AgNO₃ + KBr",true],["CuSO₄ + Ag"],["Na₂CO₃ + HNO₃",true],["FeSO₄ + Mg",true],
+          ["CuCl₂ + KOH",true],["Mg(NO₃)₂ + NaCl"],["Ba(NO₃)₂ + Na₂SO₄",true],["CuCl₂ + Na₂SO₄"]
+        ],hint:"Для пары «соль + металл» используй ряд активности. Для обмена проверь, образуется ли осадок, газ или вода."}],
+        hint:"При замещении сравни активность металлов. При обмене проверь, образуется ли осадок, выделяется ли газ или получается ли вода.",activity:"Вспомни, кто недавно сделал твой день немного лучше. Если хочется, скажи ему спасибо за что-то конкретное."
+      },
+      {
+        q:"Новогодний опыт с карбонатом натрия",kind:"workshop",
+        guide:"В трёх пробирках — разбавленная хлороводородная кислота, раствор хлорида кальция и раствор гидроксида натрия. Добавь к каждой пробе раствор Na₂CO₃ и определи вещества по наблюдениям.",
+        rounds:[{experiment:{button:"Добавить раствор Na₂CO₃",results:[["precipitate","Выпал белый осадок"],["clear","Видимых изменений нет"],["gas","Выделяются пузырьки газа"]]},
+          names:["HCl","CaCl₂","NaOH"],fields:[
+            {label:"Пробирка А",answer:"CaCl₂",hint:"Проверь по таблице растворимости, с каким из предложенных веществ карбонат может дать осадок."},
+            {label:"Пробирка Б",answer:"NaOH",hint:"Проверь, образуется ли при смешивании растворов осадок, газ или вода."},
+            {label:"Пробирка В",answer:"HCl",hint:"Вспомни, при взаимодействии карбоната с каким классом веществ выделяется газ."}
+          ]}],
+        hint:"Вспомни, когда карбонаты выделяют газ и когда могут образовать нерастворимую соль.",wish:"Пусть на каникулах будет день, который можно провести как угодно. Хоть весь день в пижаме."
+      },
+      {
+        q:"Что реагирует с CuCl₂?",guide:"Выбери все вещества, которые реагируют с водным раствором хлорида меди(II) в обычных условиях, и нажми «Проверить».",kind:"reaction-snow",
+        cards:[
+          ["NaCl"],["Na₃PO₄",true],["SiO₂"],["AgNO₃",true],["MgSO₄"],
+          ["Zn",true],["CO₂"],["NaOH",true],["Ca(NO₃)₂"],["H₂SO₄"],
+          ["Fe",true],["KNO₃"]
+        ],
+        hint:"Для металла проверь ряд активности. Для растворов солей и щёлочи проверь, может ли в результате обмена выпасть осадок.",activity:"Выбери фильм, игру, книгу или ролик, который тебе хочется оставить на каникулы. Запиши название, чтобы потом быстро найти."
+      },
+      {
+        q:"Сколько газа выделилось?",kind:"workshop",
+        guide:"Реши задачу по уравнению реакции. В поле ответа впиши только число.",
+        rounds:[{prompt:"CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑",fields:[
+          {label:"Карбонат кальция массой 10 г полностью прореагировал с избытком хлороводородной кислоты. Рассчитай объём выделившегося CO₂ при нормальных условиях. Ответ запиши в см³.",input:"decimal",answer:"2240",
+            hint:"Найди количество вещества CaCO₃ и сравни коэффициенты перед CaCO₃ и CO₂. Переведи полученный объём из дм³ в см³. Помни: 1 дм³ = 1000 см³."}
+        ]}],
+        hint:"Перейди от массы соли к количеству вещества, затем используй уравнение реакции и молярный объём газа при н. у. Для перевода единиц используй равенство 1 дм³ = 1000 см³.",activity:"Напиши себе на каникулы одну короткую записку. Что тебе захочется сделать, когда появится свободный день?"
+      },
+      {q:"Финальный рейс",guide:"Подбери реагент для каждой стрелки. На последнем переходе нужно получить осадок без избытка щёлочи.",kind:"rail",stations:["Cu","CuCl₂","ZnCl₂","Zn(OH)₂"],reactants:["Cl₂","Zn","NaOH"],tickets:["NaCl","Zn","HCl","NaOH","Cl₂","Cu","Zn(NO₃)₂","H₂O"],given:0,progressVersion:"copper-zinc",hint:"В первом переходе нужна реакция соединения. Во втором сравни активность меди и цинка. Для последнего перехода выбери растворимое основание.",wish:"Пусть в 2027 году у тебя получится то, о чём пока только мечтаешь. Хороших каникул!"}
+    ];
+
+    const $ = id => document.getElementById(id);
+    const startPreview = new URLSearchParams(window.location.search).get("preview") === "start";
+    const storagePrefix = "alhimikum-advent-2026:solved:";
+    const solved = new Set(), visited = new Set();
+    const drafts = [];
+    const subscripts = "₀₁₂₃₄₅₆₇₈₉";
+    let current = 0;
+    let activeView = "calendar-view";
+
+    function clean(value) {
+      return value.trim().replace(/[.!]$/, "").trim()
+        .replace(/[₀-₉]/g, character => subscripts.indexOf(character))
+        .replace(/[−–⁻]/g, "-");
+    }
+
+    function words(value) {
+      return clean(value).toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ");
+    }
+
+    function formulaMatches(value, expected) {
+      const entered = clean(value).replace(/\s+/g, "");
+      const formula = clean(expected);
+      return entered === formula || entered === formula.toLowerCase();
+    }
+
+    function equationKey(value, knownFormulas, omittedArrows) {
+      const equation = clean(value).replace(/\s+/g, "").replace(/⟶|⟹|⇒|➝|=>|->|=/g, "→");
+      const sides = equation.split("→");
+      if (sides.length !== 2) return null;
+      const terms = sides.map(side => side.split("+").map(part => part.match(/^(\d*)([A-Za-z][A-Za-z0-9()]*)([↑↓]?)$/)));
+      if (terms.flat().some(term => !term)) return null;
+      const coefficients = terms.flat().map(term => Number(term[1] || 1));
+      if (coefficients.some(n => !Number.isSafeInteger(n) || n < 1)) return null;
+      const gcd = (a, b) => b ? gcd(b, a % b) : a;
+      const factor = coefficients.reduce(gcd);
+      return terms.map(side => side.map(term => {
+        const formula = term[2];
+        const canonical = knownFormulas.find(expected => formulaMatches(formula, expected)) || formula;
+        return `${Number(term[1] || 1) / factor}:${canonical}${omittedArrows.includes(term[3]) ? "" : term[3]}`;
+      }).sort().join("+")).join("→");
+    }
+
+    function correct(day, value) {
+      const entered = clean(value);
+      if (!entered) return false;
+      if (day.kind === "equation") {
+        const formulas = clean(day.answer).match(/[A-Z][A-Za-z0-9()]*/g);
+        const omittedArrows = ["↑", "↓"].filter(arrow => !entered.includes(arrow));
+        return equationKey(entered, formulas, omittedArrows) === equationKey(day.answer, formulas, omittedArrows);
+      }
+      if (day.kind === "coefficients") return entered.split(/\s*,\s*|\s+/).join(", ") === day.answer;
+      return day.formulas?.some(formula => formulaMatches(entered, formula))
+        || [day.answer, ...(day.accepted || [])].some(answer => words(entered) === words(answer));
+    }
+
+    function progressKey(index) {
+      const day = index + 1;
+      const {kind, progressVersion} = days[index];
+      // Carry saved progress with the games that moved.
+      if (kind === "gifts") return `${storagePrefix}2`;
+      if (kind === "snowflakes") return `${storagePrefix}9:snowflakes`;
+      if (progressVersion) return `${storagePrefix}${day}:${kind}:${progressVersion}`;
+      return storagePrefix + (["memory","rail","reaction-snow","workshop"].includes(kind) ? `${day}:${kind}` : day);
+    }
+
+    function readProgress() {
+      if (startPreview) return;
+      try {
+        days.forEach((_, index) => {
+          if (localStorage.getItem(progressKey(index)) === "1") solved.add(index);
+        });
+        $("storage-status").textContent = "";
+      } catch {
+        $("storage-status").textContent = "Сохранение в браузере недоступно.";
+      }
+    }
+
+    function saveDay(index) {
+      solved.add(index);
+      if (startPreview) return true;
+      try {
+        localStorage.setItem(progressKey(index), "1");
+        $("storage-status").textContent = "";
+        return true;
+      } catch {
+        $("storage-status").textContent = "Браузер не сохранил прогресс. Сделай снимок результата перед закрытием.";
+        return false;
+      }
+    }
+
+    function show(view, focusTarget) {
+      if (view !== "day-view" || days[current].kind !== "snowflakes") leaveSnow();
+      if (view !== "day-view") leaveWorkshop();
+      activeView = view;
+      document.querySelectorAll(".view").forEach(section => section.classList.toggle("active", section.id === view));
+      $(focusTarget).focus({preventScroll:true});
+      window.scrollTo({top:0, behavior:"instant"});
+    }
+
+    function updateProgress() {
+      const count = solved.size;
+      const total = days.length;
+      const complete = count === total;
+      $("progress-label").textContent = `${count} из ${total} заданий`;
+      $("progress-fill").style.width = `${count / total * 100}%`;
+      $("progress-bar").setAttribute("aria-valuenow", count);
+      $("completion").hidden = !complete;
+      $("final-count").textContent = `${count} из ${total}`;
+      $("final-title").textContent = complete ? "Химический адвент пройден!" : "Твой результат";
+      $("final-incomplete-copy").hidden = complete;
+      $("final-complete-copy").hidden = !complete;
+      for (const lab of labs) {
+        lab.classList.toggle("complete", complete);
+        const windows = lab.querySelector(".lab-windows").children;
+        for (const [index, window] of Array.from(windows).entries()) {
+          window.classList.toggle("lit", solved.has(index));
+        }
+      }
+      $("next-label").textContent = complete ? "К результату" : current === total - 1 ? "К финалу" : "Далее";
+    }
+
+    function renderCalendar() {
+      $("calendar-grid").querySelectorAll("button").forEach((button, index) => {
+        const complete = solved.has(index);
+        const opened = visited.has(index);
+        const state = complete ? "Решено" : opened ? "Открыто" : "";
+        button.classList.toggle("solved", complete);
+        button.classList.toggle("visited", opened);
+        button.setAttribute("aria-label", state ? `День ${index + 1}, ${state.toLowerCase()}` : `День ${index + 1}`);
+        button.lastElementChild.textContent = complete ? "✓ Решено" : state;
+      });
+      updateProgress();
+    }
+
+    function feedback(text, status) {
+      $("feedback").className = status ? `feedback show ${status}` : "feedback";
+      $("feedback").textContent = text;
+    }
+
+    const giftBoxes = ["Оксиды", "Кислоты", "Основания", "Соли"];
+    const giftRounds = [
+      {title:"Знакомые формулы", cards:[
+        ["NaCl", 3], ["MgO", 0], ["KOH", 2], ["HCl", 1],
+        ["HNO₃", 1], ["Ca(OH)₂", 2], ["CO₂", 0], ["K₂SO₄", 3]
+      ]},
+      {title:"Похожие формулы", cards:[
+        ["CaCO₃", 3], ["H₂SO₄", 1], ["SO₃", 0], ["NaOH", 2],
+        ["CaO", 0], ["Na₂SO₄", 3], ["H₂CO₃", 1], ["Ca(OH)₂", 2]
+      ]}
+    ];
+    let giftRound = 0;
+    const giftPlacements = new Map();
+    const checkedGifts = new Set();
+    let selectedGift = null;
+    let giftStage = "sorting";
+
+    function renderGifts(focusId) {
+      const round = giftRounds[giftRound];
+      const sorting = giftStage === "sorting";
+      $("gift-round-label").textContent = `Раунд ${giftRound + 1} из ${giftRounds.length} · ${round.title}`;
+      $("gift-count").textContent = `Разложено ${giftPlacements.size} из ${round.cards.length}`;
+      $("gift-tray").replaceChildren();
+      $("gift-boxes").replaceChildren();
+      $("check-button").hidden = !sorting;
+      $("gift-continue").hidden = sorting;
+      $("gift-continue").textContent = giftStage === "done" ? "Сыграть ещё раз" : "Следующий раунд";
+
+      const boxes = giftBoxes.map((label, index) => {
+        const box = document.createElement("div");
+        box.className = "gift-box";
+        const target = document.createElement("button");
+        target.id = `gift-box-${index}`;
+        target.type = "button";
+        target.className = "gift-target";
+        const bow = document.createElement("span");
+        bow.className = "gift-bow";
+        bow.setAttribute("aria-hidden", "true");
+        const tag = document.createElement("span");
+        tag.className = "gift-box-label";
+        tag.textContent = label;
+        target.append(bow, tag);
+        target.addEventListener("click", () => {
+          if (!sorting || selectedGift === null) {
+            if (sorting) feedback("Сначала выбери подарок с формулой.", "bad");
+            return;
+          }
+          giftPlacements.set(selectedGift, index);
+          selectedGift = null;
+          feedback("", "");
+          const nextGift = round.cards.findIndex((_, cardIndex) => !giftPlacements.has(cardIndex));
+          renderGifts(nextGift < 0 ? "check-button" : `gift-card-${nextGift}`);
+        });
+        const sorted = document.createElement("div");
+        sorted.className = "gift-sorted";
+        box.append(target, sorted);
+        $("gift-boxes").append(box);
+        return sorted;
+      });
+
+      round.cards.forEach(([formula], index) => {
+        const card = document.createElement("button");
+        card.id = `gift-card-${index}`;
+        card.type = "button";
+        card.className = "option gift-card";
+        card.dataset.wrap = index % 3;
+        const placed = giftPlacements.has(index);
+        const checked = checkedGifts.has(index);
+        const tag = document.createElement("span");
+        tag.className = "gift-formula";
+        tag.textContent = checked ? `✓ ${formula}` : formula;
+        card.append(tag);
+        card.disabled = checked;
+        if (!placed) card.setAttribute("aria-pressed", selectedGift === index);
+        if (placed && !checked) card.setAttribute("aria-label", `Вернуть ${formula} на стол`);
+        card.addEventListener("click", () => {
+          if (placed) giftPlacements.delete(index);
+          selectedGift = !placed && selectedGift === index ? null : index;
+          feedback("", "");
+          renderGifts(card.id);
+        });
+        (placed ? boxes[giftPlacements.get(index)] : $("gift-tray")).append(card);
+      });
+      if (focusId) $(focusId).focus({preventScroll:true});
+    }
+
+    function checkGifts() {
+      const round = giftRounds[giftRound];
+      if (giftPlacements.size < round.cards.length) {
+        feedback("Сначала разложи все подарки.", "bad");
+        return;
+      }
+      const mistakes = [];
+      round.cards.forEach(([formula, box], index) => {
+        if (giftPlacements.get(index) === box) checkedGifts.add(index);
+        else {
+          giftPlacements.delete(index);
+          mistakes.push(formula);
+        }
+      });
+      if (mistakes.length) {
+        feedback(`Верные подарки остались в коробках. Попробуй ещё раз: ${mistakes.join(", ")}.`, "bad");
+        renderGifts();
+        return;
+      }
+      if (giftRound + 1 < giftRounds.length) {
+        giftStage = "between";
+        feedback("Первый раунд пройден! Во втором формулы будут похожи.", "good");
+      } else {
+        giftStage = "done";
+        const saved = saveDay(current);
+        renderCalendar();
+        feedback(`Задание дня 1 выполнено${saved ? "" : ". Браузер не сохранил результат."}`, "good");
+      }
+      renderGifts("gift-continue");
+    }
+
+    $("gift-continue").addEventListener("click", () => {
+      giftRound = giftStage === "done" ? 0 : giftRound + 1;
+      giftStage = "sorting";
+      giftPlacements.clear();
+      checkedGifts.clear();
+      selectedGift = null;
+      feedback("", "");
+      renderGifts("gift-card-0");
+    });
+
+    const snowRounds = [
+      [["H₂O",false],["HCl",true],["NaOH",false],["NaCl",false],
+       ["H₂SO₄",true],["NH₃",false],["HNO₃",true],["CO₂",false],
+       ["CaCO₃",false],["H₃PO₄",true],["KOH",false],["MgO",false]],
+      [["HBr",true],["NaHSO₄",false],["NaOH",false],["HNO₃",true],
+       ["SO₃",false],["H₂O",false],["H₂SO₃",true],["CuSO₄",false],
+       ["NH₃",false],["H₂CO₃",true],["Ca(OH)₂",false],["Na₂CO₃",false]]
+    ];
+    const snowControls = {
+      ready:"Начать раунд на скорость",
+      failed:"Попробовать ещё раз",
+      done:"Сыграть ещё раз"
+    };
+    const snowSeconds = 25;
+    let snowStage = "practice";
+    let snowCards = snowRounds[0];
+    const snowSelected = new Set();
+    let snowDeadline = 0;
+    let snowTimer = null;
+
+    function shuffledCards(source) {
+      const cards = [...source];
+      for (let index = cards.length - 1; index > 0; index--) {
+        const other = Math.floor(Math.random() * (index + 1));
+        [cards[index], cards[other]] = [cards[other], cards[index]];
+      }
+      return cards;
+    }
+
+    function updateSnowTime(seconds) {
+      const timer = $("snow-time");
+      timer.textContent = seconds === null ? "Без таймера" : `Время: ${seconds} с`;
+      timer.dataset.low = seconds !== null && seconds <= 5;
+    }
+
+    function makeSnowflake(formula, selected) {
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = "snow-flake";
+      tile.setAttribute("aria-pressed", selected);
+      const label = document.createElement("span");
+      label.className = "snow-formula";
+      label.textContent = formula;
+      tile.append(label);
+      return tile;
+    }
+
+    function renderSnow() {
+      const playing = snowStage === "practice" || snowStage === "timed";
+      const showCards = snowStage !== "ready";
+      $("snow-round").textContent = snowStage === "practice" ? "Пробный раунд" : "Раунд на скорость";
+      $("snow-grid").hidden = !showCards;
+      $("snow-control").hidden = playing;
+      $("snow-control").textContent = snowControls[snowStage] || "";
+      $("check-button").hidden = !playing;
+      $("snow-grid").replaceChildren();
+      if (snowStage === "practice") updateSnowTime(null);
+      if (snowStage === "ready") updateSnowTime(snowSeconds);
+
+      if (!showCards) return;
+      snowCards.forEach(([formula], index) => {
+        const tile = makeSnowflake(formula, snowSelected.has(index));
+        tile.disabled = !playing;
+        tile.addEventListener("click", () => {
+          if (snowStage === "timed" && performance.now() >= snowDeadline) {
+            checkSnow(true);
+            return;
+          }
+          if (snowSelected.has(index)) snowSelected.delete(index);
+          else snowSelected.add(index);
+          tile.setAttribute("aria-pressed", snowSelected.has(index));
+          feedback("", "");
+        });
+        $("snow-grid").append(tile);
+      });
+    }
+
+    function clearSnowTimer() {
+      clearInterval(snowTimer);
+      snowTimer = null;
+    }
+
+    function leaveSnow() {
+      if (snowStage !== "timed") return;
+      clearSnowTimer();
+      snowStage = "ready";
+      snowSelected.clear();
+    }
+
+    function snowMistakes(cards, isSelected) {
+      let missed = 0, extras = 0;
+      cards.forEach(([formula, correct], index) => {
+        const selected = isSelected(formula, index);
+        if (correct && !selected) missed++;
+        if (!correct && selected) extras++;
+      });
+      return {missed, extras};
+    }
+
+    function snowMistakeMessage({missed, extras}, hint, expired = false) {
+      const details = [];
+      if (expired) details.push("Время вышло.");
+      if (missed) details.push(`Пропущено снежинок: ${missed}.`);
+      if (extras) details.push(`Лишних снежинок: ${extras}.`);
+      details.push(`Подсказка: ${hint}`);
+      return details.join(" ");
+    }
+
+    function checkSnow(expired = false) {
+      const practice = snowStage === "practice";
+      if (!practice && snowStage !== "timed") return;
+      if (!practice && performance.now() >= snowDeadline) expired = true;
+      if (expired) updateSnowTime(0);
+
+      const mistakes = snowMistakes(snowCards, (_, index) => snowSelected.has(index));
+      if (mistakes.missed || mistakes.extras) {
+        if (!practice) {
+          clearSnowTimer();
+          snowStage = "failed";
+          renderSnow();
+          $("snow-control").focus({preventScroll:true});
+        }
+        feedback(snowMistakeMessage(mistakes, days[current].hint, expired), "bad");
+        return;
+      }
+
+      clearSnowTimer();
+      snowStage = practice ? "ready" : "done";
+      renderSnow();
+      $("snow-control").focus({preventScroll:true});
+      if (practice) {
+        feedback("Все кислоты найдены! В следующем раунде будет 25 секунд.", "good");
+      } else {
+        const saved = saveDay(current);
+        renderCalendar();
+        feedback(`Задание дня ${current + 1} выполнено.${saved ? "" : " Браузер не сохранил результат."}`, "good");
+      }
+    }
+
+    $("snow-control").addEventListener("click", () => {
+      const replay = snowStage === "done";
+      snowSelected.clear();
+      snowStage = replay ? "practice" : "timed";
+      snowCards = replay ? snowRounds[0] : shuffledCards(snowRounds[1]);
+      renderSnow();
+      feedback("", "");
+      $("snow-grid").firstElementChild.focus({preventScroll:true});
+      if (replay) return;
+
+      snowDeadline = performance.now() + snowSeconds * 1000;
+      updateSnowTime(snowSeconds);
+      snowTimer = setInterval(() => {
+        const seconds = Math.max(0, Math.ceil((snowDeadline - performance.now()) / 1000));
+        updateSnowTime(seconds);
+        if (seconds === 0) checkSnow(true);
+      }, 150);
+    });
+
+    const memoryPairs = [
+      ["SO₃","H₂SO₄"],
+      ["CaO","Ca(OH)₂"],
+      ["CO₂","H₂CO₃"],
+      ["Na₂O","NaOH"],
+      ["SO₂","H₂SO₃"],
+      ["CuO","Cu(OH)₂"]
+    ];
+    let memoryDeck = [];
+    let memoryOpen = [];
+    const memoryFound = new Set();
+
+    function resetMemory() {
+      memoryDeck = memoryPairs.flatMap((formulas, pair) => formulas.map(formula => ({formula, pair})));
+      for (let index = memoryDeck.length - 1; index > 0; index--) {
+        const other = Math.floor(Math.random() * (index + 1));
+        [memoryDeck[index], memoryDeck[other]] = [memoryDeck[other], memoryDeck[index]];
+      }
+      memoryOpen = [];
+      memoryFound.clear();
+    }
+
+    function renderMemory() {
+      if (!memoryDeck.length) resetMemory();
+      $("memory-count").textContent = `Найдено пар: ${memoryFound.size} из ${memoryPairs.length}`;
+      $("memory-replay").hidden = memoryFound.size !== memoryPairs.length;
+      $("memory-matches").hidden = !memoryFound.size;
+      const matches = [...memoryFound].map(pair => {
+        const item = document.createElement("li");
+        item.textContent = memoryPairs[pair].join(" — ");
+        return item;
+      });
+      $("memory-matches").replaceChildren(...matches);
+
+      const cards = memoryDeck.map(({formula, pair}, index) => {
+        const matched = memoryFound.has(pair);
+        const revealed = matched || memoryOpen.includes(index);
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "memory-tile";
+        card.classList.toggle("memory-open", revealed);
+        card.classList.toggle("memory-match", matched);
+        card.setAttribute("aria-label", revealed
+          ? `Карточка ${index + 1}: ${formula}${matched ? ", пара найдена" : ""}`
+          : `Карточка ${index + 1}, закрыта`);
+        card.setAttribute("aria-disabled", matched);
+        if (revealed) {
+          card.textContent = matched ? `✓ ${formula}` : formula;
+        } else {
+          const ornament = document.createElement("span");
+          ornament.className = "memory-ornament";
+          ornament.setAttribute("aria-hidden", "true");
+          ornament.textContent = "✦";
+          card.append(ornament);
+        }
+        card.addEventListener("click", () => turnMemoryCard(index));
+        return card;
+      });
+      $("memory-grid").replaceChildren(...cards);
+    }
+
+    function turnMemoryCard(index) {
+      const {pair} = memoryDeck[index];
+      if (memoryFound.has(pair)) return;
+      if (memoryOpen.length === 1 && memoryOpen[0] === index) return;
+      if (memoryOpen.length === 2) memoryOpen = [];
+      memoryOpen.push(index);
+
+      if (memoryOpen.length === 1) {
+        feedback("", "");
+      } else if (memoryDeck[memoryOpen[0]].pair === pair) {
+        memoryFound.add(pair);
+        memoryOpen = [];
+        if (memoryFound.size === memoryPairs.length) {
+          const saved = saveDay(current);
+          renderCalendar();
+          feedback(`Задание дня 5 выполнено. Найдены все пары.${saved ? "" : " Браузер не сохранил результат."}`, "good");
+        } else {
+          feedback("", "");
+        }
+      } else {
+        feedback("Эти вещества не пара. Следующее нажатие закроет обе карточки.", "bad");
+      }
+
+      renderMemory();
+      if (memoryFound.size === memoryPairs.length) $("memory-replay").focus({preventScroll:true});
+      else $("memory-grid").children[index].focus({preventScroll:true});
+    }
+
+    $("memory-replay").addEventListener("click", () => {
+      resetMemory();
+      renderMemory();
+      feedback("", "");
+      $("memory-grid").firstElementChild.focus({preventScroll:true});
+    });
+
+    const railDrafts = new Map();
+
+    function railDraft(day) {
+      if (!railDrafts.has(current)) {
+        const answers = day.reactants.map((reactant, index) => index < day.given ? reactant : "");
+        railDrafts.set(current, {answers, active: day.given, checked: false});
+      }
+      return railDrafts.get(current);
+    }
+
+    function renderRail(focusId) {
+      const day = days[current];
+      const draft = railDraft(day);
+      const track = $("rail-track");
+      track.classList.toggle("route-solved", draft.checked);
+      track.replaceChildren();
+
+      day.stations.forEach((formula, index) => {
+        if (index > 0) {
+          const step = index - 1;
+          const given = step < day.given;
+          const reagent = draft.answers[step];
+          const gap = document.createElement("div");
+          gap.className = "rail-gap";
+          const slot = document.createElement(given ? "span" : "button");
+          slot.id = `rail-step-${step}`;
+          slot.className = given ? "rail-slot given" : "rail-slot";
+          slot.textContent = reagent || "?";
+          if (given) {
+            slot.setAttribute("aria-label", `Реагент для перехода ${step + 1} уже указан: ${reagent}`);
+          } else {
+            slot.type = "button";
+            slot.setAttribute("aria-pressed", draft.active === step);
+            slot.setAttribute("aria-label", `Переход ${step + 1}: ${day.stations[step]} → ${formula}. ${reagent || "Реагент не выбран"}`);
+            slot.addEventListener("click", () => {
+              draft.active = step;
+              renderRail(slot.id);
+            });
+          }
+          const arrow = document.createElement("span");
+          arrow.className = "rail-arrow";
+          arrow.setAttribute("aria-hidden", "true");
+          arrow.textContent = "→";
+          gap.append(slot, arrow);
+          track.append(gap);
+        }
+        const car = document.createElement("span");
+        car.className = "rail-car";
+        car.textContent = formula;
+        track.append(car);
+      });
+
+      const tickets = $("rail-tickets");
+      tickets.replaceChildren();
+      (day.tickets || defaultRailTickets).forEach((formula, index) => {
+        const ticket = document.createElement("button");
+        ticket.id = `rail-ticket-${index}`;
+        ticket.className = "option";
+        ticket.type = "button";
+        ticket.textContent = formula;
+        ticket.addEventListener("click", () => {
+          draft.answers[draft.active] = formula;
+          draft.checked = false;
+          const next = draft.answers.indexOf("");
+          if (next >= 0) draft.active = next;
+          feedback("", "");
+          renderRail(ticket.id);
+        });
+        tickets.append(ticket);
+      });
+      if (focusId) $(focusId).focus({preventScroll:true});
+    }
+
+    function checkRail() {
+      const day = days[current];
+      const draft = railDraft(day);
+      if (draft.answers.includes("")) {
+        feedback("Выбери реагент для каждого перехода.", "bad");
+        return;
+      }
+      const mistakes = day.reactants.flatMap((reagent, index) => reagent === draft.answers[index] ? [] : [index + 1]);
+      if (mistakes.length) {
+        feedback(`Перепроверь ${mistakes.length === 1 ? "переход" : "переходы"} ${mistakes.join(", ")}.`, "bad");
+        return;
+      }
+      draft.checked = true;
+      const saved = saveDay(current);
+      renderCalendar();
+      renderRail("check-button");
+      feedback(`Поезд прибыл! Задание дня ${current + 1} выполнено.${saved ? "" : " Браузер не сохранил результат."}`, "good");
+    }
+
+    function renderReactionSnow(day, index) {
+      const selected = drafts[index] ?? (drafts[index] = new Set());
+      const tiles = shuffledCards(day.cards).map(([formula]) => {
+        const tile = makeSnowflake(formula, selected.has(formula));
+        tile.addEventListener("click", () => {
+          if (selected.has(formula)) selected.delete(formula);
+          else selected.add(formula);
+          tile.setAttribute("aria-pressed", selected.has(formula));
+          feedback("", "");
+        });
+        return tile;
+      });
+      $("reaction-snow").replaceChildren(...tiles);
+    }
+
+    function checkReactionSnow(day) {
+      const selected = drafts[current];
+      if (!selected.size) {
+        feedback("Сначала выбери снежинки с веществами, которые реагируют.", "bad");
+        return;
+      }
+      const mistakes = snowMistakes(day.cards, formula => selected.has(formula));
+      if (mistakes.missed || mistakes.extras) {
+        feedback(snowMistakeMessage(mistakes, day.hint), "bad");
+        return;
+      }
+      const saved = saveDay(current);
+      renderCalendar();
+      feedback(`Задание дня ${current + 1} выполнено. Все реагирующие вещества найдены!${saved ? "" : " Браузер не сохранил результат."}`, "good");
+    }
+
+    const workshopDrafts = new Map();
+    let workshopTimer = null;
+
+    function newWorkshopRound(day, round) {
+      return {round, stage: day.rounds[round].seconds ? "ready" : "playing",
+        values: [], fieldErrors: [], selected: new Set(), choices: null, deadline: 0, observed: false};
+    }
+
+    function workshopDraft(day) {
+      if (!workshopDrafts.has(current)) {
+        const completed = day.questions && solved.has(current);
+        const state = newWorkshopRound(day, completed ? day.rounds.length - 1 : 0);
+        if (completed) state.stage = "done";
+        workshopDrafts.set(current, state);
+      }
+      return workshopDrafts.get(current);
+    }
+
+    function workshopValueMatches(field, value, names) {
+      if (names) return value === field.answer;
+      if (field.input === "equation") return correct({kind:"equation", answer:field.answer}, value);
+      if (field.input === "products") {
+        const products = value.trim().split(/\s*[+,;]\s*/);
+        if (products.length !== field.answer.length) return false;
+        const remaining = [...field.answer];
+        return products.every(product => {
+          const formula = product.trim().replace(/^[1-9]\d*\s*/, "");
+          const index = remaining.findIndex(expected => formulaMatches(formula, expected));
+          if (index < 0) return false;
+          remaining.splice(index, 1);
+          return true;
+        });
+      }
+      if (field.input === "integer") return /^\d+$/.test(value.trim()) && Number(value) === Number(field.answer);
+      if (field.input === "decimal") {
+        const number = value.trim().replace(",", ".");
+        return /^(?:\d+(?:\.\d+)?|\.\d+)$/.test(number) && Number(number) === Number(field.answer);
+      }
+      if (field.answer === "-") return /^[-−–—]$/.test(value.trim());
+      return formulaMatches(value, field.answer);
+    }
+
+    function workshopField(field, index, state, round) {
+      const names = round.names;
+      const row = document.createElement("div");
+      row.className = field.input === "equation" ? "workshop-field equation-entry" : "workshop-field";
+      const label = document.createElement("label");
+      label.htmlFor = `workshop-field-${index}`;
+      label.textContent = field.label;
+      const control = document.createElement(names ? "select" : "input");
+      control.id = label.htmlFor;
+      if (names) {
+        for (const name of ["", ...names]) {
+          const option = document.createElement("option");
+          option.value = name;
+          option.textContent = name || (round.experiment ? "Выбери ответ" : "Выбери название");
+          control.append(option);
+        }
+      } else {
+        control.type = "text";
+        control.autocomplete = "off";
+        control.autocapitalize = "off";
+        control.spellcheck = false;
+        control.inputMode = field.input === "integer" ? "numeric" : field.input === "decimal" ? "decimal" : "text";
+        control.placeholder = {
+          products:"Продукты", equation:"Исправленное уравнение", integer:"", decimal:"Число"
+        }[field.input] ?? "Формула";
+      }
+      control.value = state.values[index] || "";
+      if (field.input === "integer") row.append(control, label);
+      else row.append(label, control);
+      const note = round.groups ? null : document.createElement("p");
+      if (note) {
+        note.id = `workshop-field-hint-${index}`;
+        note.className = "workshop-field-error";
+        control.setAttribute("aria-describedby", note.id);
+        row.append(note);
+      }
+      showWorkshopFieldError(control, note, state.fieldErrors[index] || "");
+      control.addEventListener("input", () => {
+        state.values[index] = control.value;
+        if (state.fieldErrors[index] && workshopValueMatches(field, control.value, names)) {
+          state.fieldErrors[index] = "";
+          showWorkshopFieldError(control, note, "");
+        }
+        feedback("", "");
+      });
+      return row;
+    }
+
+    function workshopFields(round, state, board) {
+      let index = 0;
+      if (round.groups) {
+        for (const group of round.groups) {
+          const section = document.createElement("fieldset");
+          section.className = "workshop-equation";
+          const legend = document.createElement("legend");
+          legend.textContent = group.title;
+          const rows = document.createElement("div");
+          rows.className = "workshop-coeffs";
+          group.fields.forEach((field, position) => {
+            if (position > 0) {
+              const operator = document.createElement("span");
+              operator.className = "workshop-operator";
+              operator.textContent = position === 2 ? "→" : "+";
+              rows.append(operator);
+            }
+            rows.append(workshopField(field, index++, state, round));
+          });
+          section.append(legend, rows);
+          board.append(section);
+        }
+      } else {
+        for (const field of round.fields) board.append(workshopField(field, index++, state, round));
+      }
+    }
+
+    function renderExperiment(day, round, state, board) {
+      const {button, results} = round.experiment;
+      const add = document.createElement("button");
+      add.type = "button";
+      add.className = "option experiment-add";
+      add.textContent = state.observed ? "Реагент добавлен во все пробирки" : button;
+      add.disabled = state.observed;
+      add.addEventListener("click", () => {
+        state.observed = true;
+        renderWorkshop(day);
+        $("workshop-field-0").focus({preventScroll:true});
+      });
+
+      const samples = document.createElement("div");
+      samples.className = "experiment-samples";
+      samples.setAttribute("aria-live", "polite");
+      for (const [index, [effect, observation]] of results.entries()) {
+        const sample = document.createElement("div");
+        sample.className = "experiment-sample";
+        const name = document.createElement("h4");
+        name.textContent = `Пробирка ${"АБВ"[index]}`;
+        const tube = document.createElement("div");
+        tube.className = "experiment-tube";
+        tube.dataset.effect = state.observed ? effect : "clear";
+        tube.setAttribute("aria-hidden", "true");
+        const liquid = document.createElement("div");
+        liquid.className = "experiment-liquid";
+        tube.append(liquid);
+        const result = document.createElement("p");
+        result.textContent = state.observed ? observation : "Прозрачный раствор";
+        sample.append(name, tube, result);
+        samples.append(sample);
+      }
+      board.append(add, samples);
+      if (state.observed) workshopFields(round, state, board);
+    }
+
+    function renderWorkshop(day) {
+      const state = workshopDraft(day);
+      const round = day.rounds[state.round];
+      const playing = state.stage === "playing";
+      const board = $("workshop-board");
+      const step = $("workshop-step");
+      const next = $("workshop-next");
+      const stepLabel = day.questions ? "Задание" : "Раунд";
+      step.textContent = day.rounds.length > 1 ? `${stepLabel} ${state.round + 1} из ${day.rounds.length}` : "";
+      const prompt = $("workshop-prompt");
+      prompt.hidden = !round.prompt || (state.stage === "ready" && Boolean(round.seconds))
+        || (day.questions && state.stage === "done");
+      prompt.textContent = round.prompt || "";
+      const clock = $("workshop-clock");
+      clock.hidden = !round.seconds || !playing;
+      $("check-button").hidden = !playing || Boolean(round.choices)
+        || Boolean(round.experiment && !state.observed);
+      next.hidden = playing;
+      next.textContent = {
+        ready: "Начать раунд",
+        retry: "Попробовать ещё раз",
+        passed: day.questions ? "Следующее задание" : "Следующий раунд",
+        done: "Сыграть ещё раз"
+      }[state.stage] || "";
+
+      board.hidden = !playing;
+      board.className = "workshop-board";
+      board.replaceChildren();
+      if (!playing) return;
+      if (round.choices) {
+        state.choices ??= shuffledCards(round.choices);
+        if (round.seconds) board.classList.add("boxes", "gift-tray");
+        for (const [index, choice] of state.choices.entries()) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = round.seconds ? "option gift-card" : "option";
+          if (round.seconds) {
+            button.dataset.wrap = index % 3;
+            const tag = document.createElement("span");
+            tag.className = "gift-formula";
+            tag.textContent = choice;
+            button.append(tag);
+          } else {
+            button.textContent = choice;
+          }
+          button.addEventListener("click", () => checkWorkshop(choice));
+          board.append(button);
+        }
+      } else if (round.cards) {
+        board.classList.add("schemes");
+        state.choices ??= shuffledCards(round.cards);
+        for (const [formula] of state.choices) {
+          const tile = makeSnowflake(formula, state.selected.has(formula));
+          tile.addEventListener("click", () => {
+            if (state.selected.has(formula)) state.selected.delete(formula);
+            else state.selected.add(formula);
+            tile.setAttribute("aria-pressed", state.selected.has(formula));
+            feedback("", "");
+          });
+          board.append(tile);
+        }
+      } else if (round.experiment) {
+        renderExperiment(day, round, state, board);
+      } else {
+        workshopFields(round, state, board);
+      }
+    }
+
+    function clearWorkshopTimer() {
+      clearInterval(workshopTimer);
+      workshopTimer = null;
+    }
+
+    function leaveWorkshop() {
+      if (workshopTimer === null) return;
+      clearWorkshopTimer();
+      const giftNames = workshopDrafts.get(current);
+      giftNames.stage = "ready";
+      giftNames.choices = null;
+    }
+
+    function workshopFailure(day, state, round, message) {
+      if (round.seconds) {
+        clearWorkshopTimer();
+        state.stage = "retry";
+        state.choices = null;
+        renderWorkshop(day);
+        $("workshop-next").focus({preventScroll:true});
+      }
+      feedback(`${message} Подсказка: ${round.hint}`, "bad");
+    }
+
+    function showWorkshopFieldError(control, note, message) {
+      control.setAttribute("aria-invalid", Boolean(message));
+      if (note) {
+        note.textContent = message;
+        note.hidden = !message;
+      }
+    }
+
+    function checkWorkshop(choice) {
+      const day = days[current], state = workshopDraft(day);
+      if (state.stage !== "playing") return;
+      const round = day.rounds[state.round];
+      if (round.experiment && !state.observed) return;
+      if (round.choices) {
+        if (round.seconds && performance.now() >= state.deadline) {
+          workshopFailure(day, state, round, "Время вышло.");
+          return;
+        }
+        if (choice !== round.answer) {
+          workshopFailure(day, state, round, "Попробуй ещё раз.");
+          return;
+        }
+      } else if (round.cards) {
+        if (!state.selected.size) {
+          feedback("Сначала отметь подходящие варианты.", "bad");
+          return;
+        }
+        const mistakes = snowMistakes(round.cards, formula => state.selected.has(formula));
+        if (mistakes.missed || mistakes.extras) {
+          feedback(round.incorrectFeedback || snowMistakeMessage(mistakes, round.hint), "bad");
+          return;
+        }
+      } else {
+        const fields = round.fields || round.groups.flatMap(group => group.fields);
+        state.fieldErrors = fields.map((field, index) => {
+          const value = state.values[index] || "";
+          const correct = workshopValueMatches(field, value, round.names);
+          const hint = field.hint || round.hint;
+          const message = correct ? "" : Boolean(round.groups) || (value.trim() ? hint : `Заполни это поле. ${hint}`);
+          showWorkshopFieldError($(`workshop-field-${index}`), $(`workshop-field-hint-${index}`), message);
+          return message;
+        });
+        const first = state.fieldErrors.findIndex(Boolean);
+        if (first >= 0) {
+          feedback("Перепроверь отмеченные поля.", "bad");
+          if (round.groups) setHint(true);
+          $(`workshop-field-${first}`).focus();
+          return;
+        }
+      }
+
+      clearWorkshopTimer();
+      if (round.groups) setHint(false);
+      const done = state.round === day.rounds.length - 1;
+      state.stage = done ? "done" : "passed";
+      if (done) {
+        const saved = saveDay(current);
+        renderCalendar();
+        feedback(`${solvedMessage(day)}${saved ? "" : " Браузер не сохранил результат."}`, "good");
+      } else {
+        feedback("Верно! Можно переходить дальше.", "good");
+      }
+      renderWorkshop(day);
+      if (done && day.questions) $("feedback").focus();
+      else $("workshop-next").focus({preventScroll:true});
+    }
+
+    function startWorkshopTimer(day, state, round) {
+      state.deadline = performance.now() + round.seconds * 1000;
+      const tick = () => {
+        const remaining = Math.max(0, Math.ceil((state.deadline - performance.now()) / 1000));
+        $("workshop-clock").textContent = `${remaining} с`;
+        $("workshop-clock").dataset.low = remaining <= 4;
+        if (remaining === 0) workshopFailure(day, state, round, "Время вышло.");
+      };
+      tick();
+      workshopTimer = setInterval(tick, 150);
+    }
+
+    $("workshop-next").addEventListener("click", () => {
+      const day = days[current];
+      let state = workshopDraft(day);
+      const replay = state.stage === "done";
+      if (replay || state.stage === "passed") {
+        state = newWorkshopRound(day, replay ? 0 : state.round + 1);
+        workshopDrafts.set(current, state);
+      }
+      if (!replay) state.stage = "playing";
+      feedback("", "");
+      renderWorkshop(day);
+      const round = day.rounds[state.round];
+      $("hint-text").textContent = `Подсказка: ${round.groups ? round.hint : day.hint}`;
+      setHint(false);
+      if (round.seconds && state.stage === "playing") startWorkshopTimer(day, state, round);
+      const control = $("workshop-board").querySelector("button,input,select");
+      (control || $("workshop-next")).focus({preventScroll:true});
+    });
+
+    $("workshop-board").addEventListener("keydown", event => {
+      if (event.key === "Enter" && event.target.tagName === "INPUT" && !event.isComposing) {
+        event.preventDefault();
+        checkWorkshop();
+      }
+    });
+
+    function solvedMessage(day) {
+      if (day.questions) return `Всё верно! Выполнено ${day.rounds.length} из ${day.rounds.length} заданий.`;
+      if (day.kind === "gifts") return "Задание дня 1 выполнено";
+      if (day.kind === "memory") return "Задание дня 5 выполнено.";
+      if (["rail","reaction-snow","snowflakes","workshop"].includes(day.kind)) return `Задание дня ${current + 1} выполнено.`;
+      return `Задание решено. Ответ: ${day.answer}`;
+    }
+
+    function openDay(index) {
+      if (index !== current) leaveWorkshop();
+      current = index;
+      visited.add(index);
+      const day = days[index];
+      const gifts = day.kind === "gifts";
+      const workshop = day.kind === "workshop";
+      const snow = day.kind === "snowflakes";
+      const reactionSnow = day.kind === "reaction-snow";
+      const memory = day.kind === "memory";
+      const rail = day.kind === "rail";
+      const select = Boolean(day.choices);
+      const input = $("answer-input");
+      $("day-title").textContent = `День ${index + 1}`;
+      $("question-text").textContent = day.q;
+      $("answer-guide").textContent = day.guide || (select ? "Выбери один вариант." : "Введи полное уравнение. Можно использовать →, -> или =, а индексы писать обычными цифрами.");
+      $("typed-answer").hidden = gifts || workshop || snow || reactionSnow || memory || rail || select;
+      $("day-card").classList.toggle("gift-theme", gifts);
+      $("day-card-label").textContent = gifts ? "Упаковочная станция" : "Химическая задача";
+      $("gift-game").hidden = !gifts;
+      $("day-card").classList.toggle("snow-theme", snow || reactionSnow);
+      $("snow-game").hidden = !snow;
+      $("reaction-snow").hidden = !reactionSnow;
+      if (reactionSnow) renderReactionSnow(day, index);
+      $("day-card").classList.toggle("memory-theme", memory);
+      $("memory-game").hidden = !memory;
+      $("day-card").classList.toggle("rail-theme", rail);
+      $("rail-game").hidden = !rail;
+      if (rail) renderRail();
+      $("check-button").hidden = memory;
+      if (memory) renderMemory();
+      if (gifts) renderGifts();
+      if (snow) renderSnow();
+      $("workshop-game").hidden = !workshop;
+      $("day-card").classList.toggle("workshop-theme", workshop);
+      if (workshop) renderWorkshop(day);
+      $("options").hidden = !day.choices;
+      $("options-label").textContent = "Варианты ответа";
+      $("option-buttons").replaceChildren();
+      input.value = select || reactionSnow ? "" : drafts[index] || "";
+      input.inputMode = day.inputMode || "text";
+
+      for (const option of day.choices || []) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "option";
+        button.textContent = option;
+        if (select) button.setAttribute("aria-pressed", drafts[index] === option);
+        button.addEventListener("click", () => {
+          drafts[index] = option;
+          for (const choice of $("option-buttons").children) choice.setAttribute("aria-pressed", choice === button);
+          if (!solved.has(index)) feedback("", "");
+        });
+        $("option-buttons").append(button);
+      }
+
+      $("extra-label").textContent = day.wish ? "✦ Пожелание дня" : "♡ Маленькая активность";
+      $("extra-text").textContent = day.wish || day.activity;
+      const round = workshop ? day.rounds[workshopDraft(day).round] : null;
+      $("hint-text").textContent = `Подсказка: ${round?.groups ? round.hint : day.hint}`;
+      setHint(Boolean(round?.groups && workshopDraft(day).fieldErrors.some(Boolean)));
+      if (solved.has(index)) feedback(solvedMessage(day), "good");
+      else feedback("", "");
+      renderCalendar();
+      show("day-view", "day-title");
+    }
+
+    function setHint(open) {
+      $("hint-text").classList.toggle("show", open);
+      $("hint-button").setAttribute("aria-expanded", open);
+      $("hint-label").textContent = open ? "Скрыть подсказку" : "Показать подсказку";
+    }
+
+    function goCalendar() {
+      renderCalendar();
+      show("calendar-view", "main-title");
+    }
+
+    function goResult() {
+      updateProgress();
+      show("final-view", "final-title");
+    }
+
+    $("answer-input").addEventListener("input", event => {
+      drafts[current] = event.target.value;
+      if (!solved.has(current)) feedback("", "");
+    });
+    $("answer-input").addEventListener("keydown", event => {
+      if (event.key === "Enter" && !event.isComposing) $("check-button").click();
+    });
+    $("check-button").addEventListener("click", () => {
+      const day = days[current];
+      if (day.kind === "gifts") {
+        checkGifts();
+        return;
+      }
+      if (day.kind === "snowflakes") {
+        checkSnow();
+        return;
+      }
+      if (day.kind === "reaction-snow") {
+        checkReactionSnow(day);
+        return;
+      }
+      if (day.kind === "rail") {
+        checkRail();
+        return;
+      }
+      if (day.kind === "workshop") {
+        checkWorkshop();
+        return;
+      }
+      const value = $("typed-answer").hidden ? drafts[current] || "" : $("answer-input").value;
+      if (!value.trim()) {
+        feedback($("typed-answer").hidden ? "Сначала выбери вариант." : "Сначала введи ответ.", "bad");
+      } else if (!correct(day, value)) {
+        feedback("Попробуй ещё раз. Если нужно, открой подсказку.", "bad");
+      } else {
+        const saved = saveDay(current);
+        renderCalendar();
+        feedback(`Верно! Ответ: ${day.answer}${saved ? "" : ". Браузер не сохранил результат."}`, "good");
+      }
+    });
+    $("hint-button").addEventListener("click", () => setHint($("hint-button").getAttribute("aria-expanded") !== "true"));
+    for (const id of ["back-top","back-bottom","final-back"]) $(id).addEventListener("click", goCalendar);
+    $("show-result").addEventListener("click", goResult);
+    $("next-button").addEventListener("click", () => {
+      if (solved.size === days.length || current === days.length - 1) goResult();
+      else openDay(current + 1);
+    });
+
+    const labWindows = days.map(() => '<span class="lab-window"></span>').join("");
+    const labs = Array.from(document.querySelectorAll("[data-lab]"), scene => {
+      scene.innerHTML = `<div class="lab">
+        <div class="lab-roof"></div><div class="lab-garland"></div>
+        <div class="lab-windows">${labWindows}</div>
+      </div>`;
+      return scene.firstElementChild;
+    });
+
+    $("calendar-grid").innerHTML = days.map((_, index) => `<button type="button" class="door"><span class="door-number">${index + 1}</span><span class="door-state"></span></button>`).join("");
+    $("calendar-grid").querySelectorAll("button").forEach((button, index) => button.addEventListener("click", () => openDay(index)));
+    readProgress();
+    renderCalendar();
+    window.addEventListener("storage", event => {
+      if (!startPreview && (event.key === null || event.key.startsWith(storagePrefix))) {
+        solved.clear();
+        readProgress();
+        renderCalendar();
+        if (activeView === "day-view" && solved.has(current)) feedback(solvedMessage(days[current]), "good");
+      }
+    });
+  </script>
+ </body>
+</html>
